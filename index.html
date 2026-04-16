@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Essay Competition Analyzer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+–bg: #0a0a0f;
+–surface: #12121a;
+–card: #1a1a26;
+–border: #2a2a3a;
+–accent: #f0c040;
+–accent2: #e05a5a;
+–accent3: #5ae0a0;
+–text: #e8e8f0;
+–muted: #7070a0;
+–gold: #f0c040;
+}
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* Background grid */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image:
+linear-gradient(rgba(240,192,64,0.03) 1px, transparent 1px),
+linear-gradient(90deg, rgba(240,192,64,0.03) 1px, transparent 1px);
+background-size: 40px 40px;
+pointer-events: none;
+z-index: 0;
+}
+
+.container {
+max-width: 900px;
+margin: 0 auto;
+padding: 24px 16px;
+position: relative;
+z-index: 1;
+}
+
+/* Header */
+.header {
+text-align: center;
+margin-bottom: 40px;
+animation: fadeDown 0.6s ease;
+}
+
+.header h1 {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(28px, 6vw, 52px);
+font-weight: 900;
+color: var(–gold);
+letter-spacing: -1px;
+line-height: 1.1;
+}
+
+.header p {
+color: var(–muted);
+font-size: 14px;
+margin-top: 8px;
+font-family: ‘DM Mono’, monospace;
+letter-spacing: 1px;
+text-transform: uppercase;
+}
+
+/* Section */
+.section {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 16px;
+padding: 24px;
+margin-bottom: 20px;
+animation: fadeUp 0.5s ease both;
+}
+
+.section:nth-child(1) { animation-delay: 0.1s; }
+.section:nth-child(2) { animation-delay: 0.2s; }
+.section:nth-child(3) { animation-delay: 0.3s; }
+
+.section-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 18px;
+font-weight: 700;
+color: var(–gold);
+margin-bottom: 18px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.section-title::after {
+content: ‘’;
+flex: 1;
+height: 1px;
+background: linear-gradient(90deg, var(–border), transparent);
+}
+
+/* Setup grid */
+.setup-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 14px;
+}
+
+@media (max-width: 500px) {
+.setup-grid { grid-template-columns: 1fr; }
+}
+
+.input-group {
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+
+.input-group label {
+font-size: 11px;
+text-transform: uppercase;
+letter-spacing: 1px;
+color: var(–muted);
+font-family: ‘DM Mono’, monospace;
+}
+
+.input-group input, .input-group select {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 8px;
+padding: 10px 14px;
+color: var(–text);
+font-family: ‘DM Mono’, monospace;
+font-size: 14px;
+outline: none;
+transition: border-color 0.2s;
+width: 100%;
+}
+
+.input-group input:focus, .input-group select:focus {
+border-color: var(–gold);
+}
+
+/* Play rows */
+.play-row {
+display: grid;
+grid-template-columns: 140px 1fr 1fr 80px;
+gap: 10px;
+align-items: center;
+padding: 12px 0;
+border-bottom: 1px solid var(–border);
+}
+
+@media (max-width: 550px) {
+.play-row {
+grid-template-columns: 1fr 1fr;
+grid-template-rows: auto auto;
+}
+.play-name { grid-column: 1 / -1; }
+}
+
+.play-row:last-child { border-bottom: none; }
+
+.play-name {
+font-family: ‘Playfair Display’, serif;
+font-size: 15px;
+font-weight: 700;
+color: var(–text);
+}
+
+.play-name span {
+display: block;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 11px;
+color: var(–muted);
+font-weight: 400;
+margin-top: 2px;
+}
+
+.play-row input {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 8px;
+padding: 8px 12px;
+color: var(–text);
+font-family: ‘DM Mono’, monospace;
+font-size: 13px;
+outline: none;
+transition: border-color 0.2s;
+width: 100%;
+}
+
+.play-row input:focus { border-color: var(–gold); }
+
+.play-indicator {
+width: 10px;
+height: 10px;
+border-radius: 50%;
+display: inline-block;
+margin-right: 8px;
+}
+
+/* My play selector */
+.my-play-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+gap: 10px;
+margin-top: 8px;
+}
+
+.play-btn {
+background: var(–surface);
+border: 2px solid var(–border);
+border-radius: 10px;
+padding: 12px;
+cursor: pointer;
+transition: all 0.2s;
+text-align: center;
+color: var(–muted);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+font-weight: 500;
+}
+
+.play-btn:hover { border-color: var(–gold); color: var(–text); }
+.play-btn.active {
+border-color: var(–gold);
+background: rgba(240,192,64,0.1);
+color: var(–gold);
+}
+
+/* Analyze button */
+.analyze-btn {
+width: 100%;
+padding: 16px;
+background: var(–gold);
+color: #0a0a0f;
+border: none;
+border-radius: 12px;
+font-family: ‘Playfair Display’, serif;
+font-size: 18px;
+font-weight: 700;
+cursor: pointer;
+margin-top: 20px;
+transition: all 0.2s;
+letter-spacing: 0.5px;
+}
+
+.analyze-btn:hover {
+background: #ffd060;
+transform: translateY(-1px);
+box-shadow: 0 8px 24px rgba(240,192,64,0.3);
+}
+
+.analyze-btn:active { transform: translateY(0); }
+
+/* Results */
+#results { display: none; }
+
+.results-header {
+text-align: center;
+margin-bottom: 28px;
+}
+
+.results-header h2 {
+font-family: ‘Playfair Display’, serif;
+font-size: 28px;
+font-weight: 900;
+color: var(–gold);
+}
+
+/* Winner card */
+.winner-card {
+background: linear-gradient(135deg, rgba(240,192,64,0.15), rgba(240,192,64,0.05));
+border: 2px solid var(–gold);
+border-radius: 16px;
+padding: 24px;
+text-align: center;
+margin-bottom: 20px;
+position: relative;
+overflow: hidden;
+}
+
+.winner-card::before {
+content: ‘👑’;
+position: absolute;
+font-size: 80px;
+opacity: 0.05;
+right: 20px;
+top: 10px;
+}
+
+.winner-card .label {
+font-size: 11px;
+text-transform: uppercase;
+letter-spacing: 2px;
+color: var(–gold);
+font-family: ‘DM Mono’, monospace;
+margin-bottom: 8px;
+}
+
+.winner-card .play-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 32px;
+font-weight: 900;
+color: var(–gold);
+}
+
+.winner-card .win-prob {
+font-family: ‘DM Mono’, monospace;
+font-size: 48px;
+font-weight: 500;
+color: var(–gold);
+margin: 8px 0;
+}
+
+.winner-card .verdict {
+color: var(–muted);
+font-size: 14px;
+max-width: 400px;
+margin: 0 auto;
+}
+
+/* Stats grid */
+.stats-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 12px;
+margin-bottom: 20px;
+}
+
+@media (max-width: 500px) {
+.stats-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.stat-card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 16px;
+text-align: center;
+}
+
+.stat-card .val {
+font-family: ‘DM Mono’, monospace;
+font-size: 24px;
+font-weight: 500;
+color: var(–gold);
+}
+
+.stat-card .lbl {
+font-size: 11px;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-top: 4px;
+}
+
+/* Play analysis table */
+.play-analysis {
+display: flex;
+flex-direction: column;
+gap: 12px;
+margin-bottom: 20px;
+}
+
+.play-analysis-row {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 16px;
+transition: border-color 0.2s;
+}
+
+.play-analysis-row.my-play {
+border-color: var(–gold);
+background: rgba(240,192,64,0.05);
+}
+
+.play-analysis-row.best {
+border-color: var(–accent3);
+}
+
+.pa-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 10px;
+flex-wrap: wrap;
+gap: 8px;
+}
+
+.pa-name {
+font-family: ‘Playfair Display’, serif;
+font-size: 17px;
+font-weight: 700;
+}
+
+.pa-badge {
+font-size: 10px;
+padding: 3px 8px;
+border-radius: 20px;
+font-family: ‘DM Mono’, monospace;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.badge-you { background: rgba(240,192,64,0.2); color: var(–gold); }
+.badge-best { background: rgba(90,224,160,0.2); color: var(–accent3); }
+.badge-risky { background: rgba(224,90,90,0.2); color: var(–accent2); }
+
+.pa-bar-container {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-bottom: 6px;
+}
+
+.pa-bar-label {
+font-size: 11px;
+color: var(–muted);
+width: 100px;
+font-family: ‘DM Mono’, monospace;
+flex-shrink: 0;
+}
+
+.pa-bar-track {
+flex: 1;
+height: 6px;
+background: var(–surface);
+border-radius: 3px;
+overflow: hidden;
+}
+
+.pa-bar-fill {
+height: 100%;
+border-radius: 3px;
+transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pa-bar-val {
+font-size: 12px;
+font-family: ‘DM Mono’, monospace;
+color: var(–text);
+width: 40px;
+text-align: right;
+flex-shrink: 0;
+}
+
+/* Unknown students note */
+.unknown-note {
+background: rgba(90,160,224,0.1);
+border: 1px solid rgba(90,160,224,0.3);
+border-radius: 10px;
+padding: 14px;
+font-size: 13px;
+color: var(–muted);
+margin-bottom: 20px;
+font-family: ‘DM Mono’, monospace;
+}
+
+/* Insight box */
+.insight-box {
+background: var(–card);
+border-left: 3px solid var(–gold);
+border-radius: 0 12px 12px 0;
+padding: 16px;
+margin-bottom: 20px;
+}
+
+.insight-box h3 {
+font-family: ‘Playfair Display’, serif;
+font-size: 16px;
+color: var(–gold);
+margin-bottom: 10px;
+}
+
+.insight-box ul {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+
+.insight-box ul li {
+font-size: 13px;
+color: var(–muted);
+padding-left: 16px;
+position: relative;
+}
+
+.insight-box ul li::before {
+content: ‘→’;
+position: absolute;
+left: 0;
+color: var(–gold);
+}
+
+/* Reset btn */
+.reset-btn {
+width: 100%;
+padding: 12px;
+background: transparent;
+color: var(–muted);
+border: 1px solid var(–border);
+border-radius: 10px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+cursor: pointer;
+margin-top: 10px;
+transition: all 0.2s;
+}
+
+.reset-btn:hover { border-color: var(–gold); color: var(–gold); }
+
+/* Animations */
+@keyframes fadeDown {
+from { opacity: 0; transform: translateY(-20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.color-macbeth { color: #e05a5a; }
+.color-lear { color: #f0c040; }
+.color-caesar { color: #5a9ee0; }
+.color-venice { color: #5ae0a0; }
+.color-asyoulikeit { color: #c05ae0; }
+
+.dot-macbeth { background: #e05a5a; }
+.dot-lear { background: #f0c040; }
+.dot-caesar { background: #5a9ee0; }
+.dot-venice { background: #5ae0a0; }
+.dot-asyoulikeit { background: #c05ae0; }
+
+.bar-macbeth { background: linear-gradient(90deg, #e05a5a, #e08080); }
+.bar-lear { background: linear-gradient(90deg, #f0c040, #f0d060); }
+.bar-caesar { background: linear-gradient(90deg, #5a9ee0, #80b4e0); }
+.bar-venice { background: linear-gradient(90deg, #5ae0a0, #80e0b4); }
+.bar-asyoulikeit { background: linear-gradient(90deg, #c05ae0, #d080e0); }
+</style>
+
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Essay Competition<br>Analyzer</h1>
+    <p>Shakespeare Strategy Tool · Win Probability Calculator</p>
+  </div>
+
+  <!-- SETUP SECTION -->
+
+  <div class="section" id="setup-section">
+    <div class="section-title">⚙️ Competition Setup</div>
+    <div class="setup-grid">
+      <div class="input-group">
+        <label>Total Sections</label>
+        <input type="number" id="total-sections" value="4" min="1" max="20">
+      </div>
+      <div class="input-group">
+        <label>Students Per Section</label>
+        <input type="number" id="students-per-section" value="8" min="1" max="50">
+      </div>
+      <div class="input-group">
+        <label>Top Winners Selected</label>
+        <input type="number" id="top-winners" value="3" min="1" max="10">
+      </div>
+      <div class="input-group">
+        <label>Your Writing Rank (out of total)</label>
+        <input type="number" id="my-rank" value="7" min="1" max="999">
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAY DATA SECTION -->
+
+  <div class="section">
+    <div class="section-title">📚 Enter Your Research Data</div>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:16px; font-family:'DM Mono',monospace;">
+      Enter how many students you KNOW are taking each play. Leave 0 if unknown.
+    </p>
+
+```
+<div id="play-rows">
+  <!-- Generated by JS -->
+</div>
+
+<div style="margin-top:20px;">
+  <div class="section-title" style="font-size:15px;">🎯 Which Play Are YOU Taking?</div>
+  <div class="my-play-grid" id="my-play-grid">
+    <!-- Generated by JS -->
+  </div>
+</div>
+
+<button class="analyze-btn" onclick="analyze()">⚡ Calculate My Winning Probability</button>
+```
+
+  </div>
+
+  <!-- RESULTS SECTION -->
+
+  <div id="results">
+    <div class="section">
+      <div class="results-header">
+        <p style="font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;">Analysis Complete</p>
+        <h2>Your Competition Report</h2>
+      </div>
+
+```
+  <!-- Winner card -->
+  <div class="winner-card" id="winner-card">
+    <div class="label">Your Chosen Play</div>
+    <div class="play-title" id="result-play">-</div>
+    <div class="win-prob" id="result-prob">-</div>
+    <div class="label">Estimated Win Probability</div>
+    <div class="verdict" id="result-verdict">-</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="val" id="stat-total">-</div>
+      <div class="lbl">Total Competitors</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="stat-known">-</div>
+      <div class="lbl">Students Tracked</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="stat-unknown">-</div>
+      <div class="lbl">Untracked Students</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="stat-base">-</div>
+      <div class="lbl">Base Win Chance</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="stat-rank">-</div>
+      <div class="lbl">Your Writing Rank</div>
+    </div>
+    <div class="stat-card">
+      <div class="val" id="stat-competition">-</div>
+      <div class="lbl">Competition Level</div>
+    </div>
+  </div>
+
+  <!-- Unknown note -->
+  <div class="unknown-note" id="unknown-note"></div>
+
+  <!-- Play analysis -->
+  <div class="section-title" style="margin-bottom:14px;">📊 All Plays Analysis</div>
+  <div class="play-analysis" id="play-analysis"></div>
+
+  <!-- Insight -->
+  <div class="insight-box">
+    <h3>💡 Strategic Insights</h3>
+    <ul id="insights-list"></ul>
+  </div>
+
+  <button class="reset-btn" onclick="reset()">↩ Update Data & Recalculate</button>
+</div>
+```
+
+  </div>
+
+</div>
+
+<script>
+const PLAYS = [
+  { id: 'macbeth', name: 'Macbeth', short: 'Ambition & guilt', color: 'macbeth', contentScore: 95, basePopularity: 0.35 },
+  { id: 'lear', name: 'King Lear', short: 'Power & betrayal', color: 'lear', contentScore: 95, basePopularity: 0.25 },
+  { id: 'caesar', name: 'Julius Caesar', short: 'Honor & politics', color: 'caesar', contentScore: 85, basePopularity: 0.18 },
+  { id: 'venice', name: 'Merchant of Venice', short: 'Justice & mercy', color: 'venice', contentScore: 80, basePopularity: 0.14 },
+  { id: 'asyoulikeit', name: 'As You Like It', short: 'Love & identity', color: 'asyoulikeit', contentScore: 60, basePopularity: 0.08 },
+];
+
+let myPlay = 'venice';
+
+// Build play rows
+function buildUI() {
+  const rowsEl = document.getElementById('play-rows');
+  rowsEl.innerHTML = PLAYS.map(p => `
+    <div class="play-row">
+      <div class="play-name">
+        <span class="play-indicator dot-${p.color}"></span>${p.name}
+        <span>${p.short}</span>
+      </div>
+      <div class="input-group" style="margin:0">
+        <label style="font-size:10px">Known takers</label>
+        <input type="number" id="known-${p.id}" value="0" min="0" max="999" placeholder="0">
+      </div>
+      <div class="input-group" style="margin:0">
+        <label style="font-size:10px">Confidence %</label>
+        <input type="number" id="conf-${p.id}" value="80" min="0" max="100" placeholder="80">
+      </div>
+      <div style="text-align:center; font-family:'DM Mono',monospace; font-size:12px; color:var(--muted)">
+        <span id="est-${p.id}">~0</span><br>
+        <span style="font-size:10px">est. total</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Live update estimates
+  PLAYS.forEach(p => {
+    document.getElementById(`known-${p.id}`).addEventListener('input', updateEstimates);
+    document.getElementById(`conf-${p.id}`).addEventListener('input', updateEstimates);
+  });
+
+  document.getElementById('total-sections').addEventListener('input', updateEstimates);
+  document.getElementById('students-per-section').addEventListener('input', updateEstimates);
+
+  // My play buttons
+  const myGrid = document.getElementById('my-play-grid');
+  myGrid.innerHTML = PLAYS.map(p => `
+    <button class="play-btn ${myPlay === p.id ? 'active' : ''}" onclick="selectPlay('${p.id}')">${p.name}</button>
+  `).join('');
+
+  updateEstimates();
+}
+
+function selectPlay(id) {
+  myPlay = id;
+  document.querySelectorAll('.play-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function getTotal() {
+  const sections = parseInt(document.getElementById('total-sections').value) || 4;
+  const perSection = parseInt(document.getElementById('students-per-section').value) || 8;
+  return sections * perSection;
+}
+
+function updateEstimates() {
+  const total = getTotal();
+  const knownTotal = PLAYS.reduce((s, p) => s + (parseInt(document.getElementById(`known-${p.id}`).value) || 0), 0);
+  const unknown = Math.max(0, total - knownTotal);
+
+  PLAYS.forEach(p => {
+    const known = parseInt(document.getElementById(`known-${p.id}`).value) || 0;
+    const conf = (parseInt(document.getElementById(`conf-${p.id}`).value) || 80) / 100;
+    const estFromUnknown = Math.round(unknown * p.basePopularity);
+    const adjustedKnown = Math.round(known * conf + known * (1 - conf) * 0.5);
+    const est = adjustedKnown + Math.round(estFromUnknown * (1 - conf * 0.3));
+    document.getElementById(`est-${p.id}`).textContent = `~${Math.min(est, total)}`;
+  });
+}
+
+function analyze() {
+  const total = getTotal();
+  const winners = parseInt(document.getElementById('top-winners').value) || 3;
+  const myRank = parseInt(document.getElementById('my-rank').value) || 7;
+  const baseProb = (winners / total) * 100;
+
+  // Gather data
+  const knownTotal = PLAYS.reduce((s, p) => s + (parseInt(document.getElementById(`known-${p.id}`).value) || 0), 0);
+  const unknown = Math.max(0, total - knownTotal);
+
+  const playData = PLAYS.map(p => {
+    const known = parseInt(document.getElementById(`known-${p.id}`).value) || 0;
+    const conf = (parseInt(document.getElementById(`conf-${p.id}`).value) || 80) / 100;
+    const estFromUnknown = unknown * p.basePopularity;
+    const estimated = known + Math.round(estFromUnknown);
+    return { ...p, known, conf, estimated: Math.max(1, Math.min(estimated, total)) };
+  });
+
+  // Writing skill multiplier (rank 1 = best)
+  const skillMultiplier = Math.max(0.5, 1 + (total - myRank) / total * 0.8);
+
+  // Calculate win probability for each play
+  playData.forEach(p => {
+    const crowdPenalty = p.estimated / total;
+    const contentBonus = p.contentScore / 100;
+    const uniquenessBonus = 1 - crowdPenalty;
+    
+    // Weighted formula
+    const raw = baseProb * skillMultiplier * (0.4 + uniquenessBonus * 0.4 + contentBonus * 0.2) * (winners / Math.max(1, p.estimated));
+    p.winProb = Math.min(95, Math.max(2, raw)).toFixed(1);
+  });
+
+  const myPlayData = playData.find(p => p.id === myPlay);
+  const bestPlay = [...playData].sort((a, b) => b.winProb - a.winProb)[0];
+
+  // Populate results
+  document.getElementById('result-play').textContent = myPlayData.name;
+  document.getElementById('result-prob').textContent = myPlayData.winProb + '%';
+
+  // Verdict
+  const prob = parseFloat(myPlayData.winProb);
+  let verdict = '';
+  if (prob >= 60) verdict = '🔥 Exceptional odds! You are in a very strong position to win.';
+  else if (prob >= 40) verdict = '✅ Strong position. With great writing, this is very achievable.';
+  else if (prob >= 25) verdict = '🟡 Competitive odds. Writing quality will be the deciding factor.';
+  else if (prob >= 15) verdict = '⚠️ Tough competition. You need to write exceptionally well.';
+  else verdict = '🔴 Very crowded. Consider switching to a less competitive play.';
+  document.getElementById('result-verdict').textContent = verdict;
+
+  // Stats
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-known').textContent = knownTotal;
+  document.getElementById('stat-unknown').textContent = unknown;
+  document.getElementById('stat-base').textContent = baseProb.toFixed(1) + '%';
+  document.getElementById('stat-rank').textContent = '#' + myRank;
+  const compLevel = prob >= 40 ? '🟢 Low' : prob >= 25 ? '🟡 Medium' : prob >= 15 ? '🟠 High' : '🔴 Very High';
+  document.getElementById('stat-competition').textContent = compLevel;
+
+  // Unknown note
+  document.getElementById('unknown-note').innerHTML = 
+    `📊 You have data on <strong style="color:var(--gold)">${knownTotal} out of ${total} students</strong> (${((knownTotal/total)*100).toFixed(0)}%). ` +
+    `The remaining <strong style="color:var(--gold)">${unknown} students</strong> are estimated using historical play popularity patterns. ` +
+    `Confidence improves as you gather more data!`;
+
+  // Play analysis rows
+  const sorted = [...playData].sort((a, b) => b.winProb - a.winProb);
+  document.getElementById('play-analysis').innerHTML = sorted.map(p => {
+    const isMyPlay = p.id === myPlay;
+    const isBest = p.id === bestPlay.id;
+    const crowdPct = Math.round((p.estimated / total) * 100);
+    const winPct = parseFloat(p.winProb);
+
+    return `
+      <div class="play-analysis-row ${isMyPlay ? 'my-play' : ''} ${isBest && !isMyPlay ? 'best' : ''}">
+        <div class="pa-header">
+          <div class="pa-name color-${p.color}">${p.name}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${isMyPlay ? '<span class="pa-badge badge-you">Your Pick</span>' : ''}
+            ${isBest ? '<span class="pa-badge badge-best">Best Odds</span>' : ''}
+            ${crowdPct > 30 ? '<span class="pa-badge badge-risky">Crowded</span>' : ''}
+          </div>
+        </div>
+        <div class="pa-bar-container">
+          <div class="pa-bar-label">Win Chance</div>
+          <div class="pa-bar-track">
+            <div class="pa-bar-fill bar-${p.color}" style="width:${Math.min(winPct, 100)}%"></div>
+          </div>
+          <div class="pa-bar-val">${p.winProb}%</div>
+        </div>
+        <div class="pa-bar-container">
+          <div class="pa-bar-label">Est. Writers</div>
+          <div class="pa-bar-track">
+            <div class="pa-bar-fill bar-${p.color}" style="width:${crowdPct}%; opacity:0.5"></div>
+          </div>
+          <div class="pa-bar-val">~${p.estimated}</div>
+        </div>
+        <div class="pa-bar-container">
+          <div class="pa-bar-label">Content Depth</div>
+          <div class="pa-bar-track">
+            <div class="pa-bar-fill bar-${p.color}" style="width:${p.contentScore}%; opacity:0.7"></div>
+          </div>
+          <div class="pa-bar-val">${p.contentScore}%</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Insights
+  const insights = [];
+  if (myPlayData.estimated > total * 0.3) insights.push(`${myPlayData.name} is crowded (~${myPlayData.estimated} writers). Standing out requires a truly unique angle.`);
+  if (bestPlay.id !== myPlay) insights.push(`${bestPlay.name} has better statistical odds (${bestPlay.winProb}%) than your choice (${myPlayData.winProb}%).`);
+  if (unknown > total * 0.5) insights.push(`You only have data on ${((knownTotal/total)*100).toFixed(0)}% of students. Gather more data for better accuracy!`);
+  if (myRank <= total * 0.25) insights.push(`Being in the top ${myRank} writers gives you a ${((skillMultiplier-1)*100).toFixed(0)}% skill advantage over average writers.`);
+  insights.push(`With ${winners} winners from ${total} total, even the best play choice only gets you so far — execution is everything.`);
+  if (myPlayData.contentScore >= 90) insights.push(`${myPlayData.name} has excellent content depth — ideal for showcasing sophisticated writing skills.`);
+
+  document.getElementById('insights-list').innerHTML = insights.map(i => `<li>${i}</li>`).join('');
+
+  // Show results
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function reset() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('setup-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+buildUI();
+</script>
+
+</body>
+</html>
