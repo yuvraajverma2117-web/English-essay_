@@ -3,891 +3,1213 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Essay Competition Analyzer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Senku Tracker</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { background-color:#0a0e1a; }
+body { color:#c8e6ff; font-family:"Courier New",Courier,monospace; min-height:100vh; overflow-x:hidden; }
 
-:root {
-–bg: #0a0a0f;
-–surface: #12121a;
-–card: #1a1a26;
-–border: #2a2a3a;
-–accent: #f0c040;
-–accent2: #e05a5a;
-–accent3: #5ae0a0;
-–text: #e8e8f0;
-–muted: #7070a0;
-–gold: #f0c040;
-}
+.grid-bg { position:fixed; top:0;left:0;right:0;bottom:0; background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
 
-- { margin: 0; padding: 0; box-sizing: border-box; }
+.container { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:14px; }
 
-body {
-background: var(–bg);
-color: var(–text);
-font-family: ‘DM Sans’, sans-serif;
-min-height: 100vh;
-overflow-x: hidden;
-}
+/* ── Header ── */
+header { text-align:center; padding:20px 0 10px; }
+.logo { font-family:Georgia,“Times New Roman”,serif; font-size:clamp(1.5rem,5.5vw,2.4rem); font-weight:900; color:#00d4ff; letter-spacing:6px; text-transform:uppercase; text-shadow:0 0 24px rgba(0,212,255,0.6); }
+.logo span { color:#ff6b35; }
+.tagline { font-size:0.58rem; color:#4a6080; letter-spacing:3px; margin-top:4px; text-transform:uppercase; }
 
-/* Background grid */
-body::before {
-content: ‘’;
-position: fixed;
-inset: 0;
-background-image:
-linear-gradient(rgba(240,192,64,0.03) 1px, transparent 1px),
-linear-gradient(90deg, rgba(240,192,64,0.03) 1px, transparent 1px);
-background-size: 40px 40px;
-pointer-events: none;
-z-index: 0;
-}
+/* XP Bar */
+.xp-bar-wrap { background-color:#0f1628; border:1px solid #1e3a5f; padding:10px 14px; margin:10px 0 8px; }
+.xp-top { display:-webkit-flex; display:flex; -webkit-justify-content:space-between; justify-content:space-between; -webkit-align-items:center; align-items:center; margin-bottom:6px; }
+.level-badge { font-family:Georgia,serif; font-size:0.7rem; font-weight:bold; color:#ffd700; text-shadow:0 0 12px rgba(255,215,0,0.5); letter-spacing:2px; }
+.xp-label { font-size:0.58rem; color:#4a6080; letter-spacing:1px; }
+.xp-track { height:8px; background-color:rgba(255,255,255,0.05); border:1px solid #1e3a5f; overflow:hidden; }
+.xp-fill { height:100%; background:linear-gradient(90deg,#ffd700,#ff6b35); -webkit-transition:width 0.6s; transition:width 0.6s; width:0%; box-shadow:0 0 10px rgba(255,215,0,0.4); }
 
-.container {
-max-width: 900px;
-margin: 0 auto;
-padding: 24px 16px;
-position: relative;
-z-index: 1;
-}
+/* Date bar */
+.date-bar { display:-webkit-flex; display:flex; -webkit-justify-content:space-between; justify-content:space-between; -webkit-align-items:center; align-items:center; background-color:#0f1628; border:1px solid #1e3a5f; padding:8px 14px; margin-bottom:8px; font-size:0.64rem; color:#4a6080; }
+.live-dot { color:#39ff14; }
+@-webkit-keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.live-dot{-webkit-animation:blink 1.2s infinite;animation:blink 1.2s infinite;}
 
-/* Header */
-.header {
-text-align: center;
-margin-bottom: 40px;
-animation: fadeDown 0.6s ease;
-}
+/* Quote */
+.quote-bar { background-color:rgba(0,212,255,0.04); border-left:3px solid #00d4ff; padding:8px 14px; margin-bottom:8px; font-size:0.66rem; color:#6a90b0; font-style:italic; }
 
-.header h1 {
-font-family: ‘Playfair Display’, serif;
-font-size: clamp(28px, 6vw, 52px);
-font-weight: 900;
-color: var(–gold);
-letter-spacing: -1px;
-line-height: 1.1;
-}
+/* Tabs */
+.tabs { display:-webkit-flex; display:flex; gap:3px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.tabs::-webkit-scrollbar{display:none;}
+.tab-btn { background-color:#0f1628; border:1px solid #1e3a5f; border-bottom:none; color:#4a6080; font-family:Georgia,serif; font-size:0.56rem; font-weight:bold; letter-spacing:1px; padding:9px 12px; cursor:pointer; text-transform:uppercase; white-space:nowrap; -webkit-appearance:none; appearance:none; outline:none; position:relative; -webkit-transition:color 0.2s; transition:color 0.2s; }
+.tab-btn:active{color:#00d4ff;}
+.tab-btn.active{background-color:#0a0e1a;color:#00d4ff;border-color:#00d4ff;border-bottom:1px solid #0a0e1a;}
+.tab-btn.active::before{content:’’;position:absolute;top:0;left:0;right:0;height:2px;background-color:#00d4ff;}
 
-.header p {
-color: var(–muted);
-font-size: 14px;
-margin-top: 8px;
-font-family: ‘DM Mono’, monospace;
-letter-spacing: 1px;
-text-transform: uppercase;
-}
+/* Panel */
+.panel{background-color:#0f1628;border:1px solid #00d4ff;box-shadow:0 0 18px rgba(0,212,255,0.1);padding:16px;display:none;}
+.panel.active{display:block;}
 
 /* Section */
-.section {
-background: var(–card);
-border: 1px solid var(–border);
-border-radius: 16px;
-padding: 24px;
-margin-bottom: 20px;
-animation: fadeUp 0.5s ease both;
+.sec{font-family:Georgia,serif;font-size:0.68rem;letter-spacing:2px;color:#00d4ff;text-transform:uppercase;margin:16px 0 12px;padding-bottom:7px;border-bottom:1px solid #1e3a5f;}
+.sec:first-child{margin-top:0;}
+
+/* Overview grid */
+.ov-grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.ov-card{-webkit-flex:1 1 calc(50% - 4px);flex:1 1 calc(50% - 4px);min-width:110px;background-color:#0a0e1a;border:1px solid #1e3a5f;padding:12px;position:relative;}
+.ov-card::before{content:’’;position:absolute;top:0;left:0;right:0;height:3px;}
+.ov-card.dishes::before{background-color:#ff6b35;}
+.ov-card.work::before{background-color:#00d4ff;}
+.ov-card.study::before{background-color:#a855f7;}
+.ov-card.other::before{background-color:#39ff14;}
+.card-emoji{font-size:1.2rem;margin-bottom:4px;}
+.card-title{font-size:0.52rem;letter-spacing:2px;color:#4a6080;text-transform:uppercase;}
+.card-num{font-family:Georgia,serif;font-size:1.3rem;font-weight:bold;color:#c8e6ff;margin:3px 0 2px;}
+.card-sub{font-size:0.55rem;color:#4a6080;}
+
+/* Stats */
+.stats-row{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
+.stat-box{-webkit-flex:1 1 85px;flex:1 1 85px;background-color:rgba(0,212,255,0.05);border:1px solid #1e3a5f;padding:12px 8px;text-align:center;}
+.stat-num{font-family:Georgia,serif;font-size:1.5rem;font-weight:bold;color:#00d4ff;text-shadow:0 0 12px rgba(0,212,255,0.4);line-height:1;}
+.stat-label{font-size:0.52rem;color:#4a6080;letter-spacing:1px;text-transform:uppercase;margin-top:5px;}
+
+/* Heatmap */
+.heatmap-grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:3px;margin-bottom:6px;}
+.hm-cell{width:14px;height:14px;background-color:#1e3a5f;border-radius:2px;-webkit-transition:background-color 0.3s;transition:background-color 0.3s;}
+.hm-cell.l1{background-color:#1e5a3f;}
+.hm-cell.l2{background-color:#2a8a5f;}
+.hm-cell.l3{background-color:#39cc8f;}
+.hm-cell.l4{background-color:#39ff14;}
+.hm-legend{display:-webkit-flex;display:flex;gap:4px;-webkit-align-items:center;align-items:center;font-size:0.56rem;color:#4a6080;margin-top:4px;}
+.hm-legend .hm-cell{width:10px;height:10px;}
+
+/* Achievements */
+.ach-grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px;}
+.ach-item{-webkit-flex:0 0 auto;flex:0 0 auto;width:calc(50% - 3px);background-color:#0a0e1a;border:1px solid #1e3a5f;padding:10px;position:relative;-webkit-transition:border-color 0.3s;transition:border-color 0.3s;}
+.ach-item.earned{border-color:#ffd700;background-color:rgba(255,215,0,0.05);}
+.ach-item.earned .ach-name{color:#ffd700;}
+.ach-item.earned .ach-desc{color:#8a7040;}
+.ach-item.secret:not(.earned){opacity:0.4;}
+.ach-emoji{font-size:1.4rem;margin-bottom:4px;}
+.ach-name{font-size:0.62rem;font-weight:bold;color:#4a6080;letter-spacing:1px;text-transform:uppercase;}
+.ach-desc{font-size:0.56rem;color:#2a4060;margin-top:3px;}
+.ach-item.earned .ach-glow{position:absolute;top:0;left:0;right:0;bottom:0;box-shadow:inset 0 0 12px rgba(255,215,0,0.1);pointer-events:none;}
+.ach-rarity{position:absolute;top:6px;right:8px;font-size:0.5rem;letter-spacing:1px;text-transform:uppercase;}
+.rarity-common{color:#4a6080;}
+.rarity-rare{color:#00d4ff;}
+.rarity-epic{color:#a855f7;}
+.rarity-legendary{color:#ffd700;text-shadow:0 0 8px rgba(255,215,0,0.6);}
+
+/* Filter bar */
+.filter-bar{display:-webkit-flex;display:flex;gap:6px;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:14px;}
+.filter-btn{background-color:#0a0e1a;border:1px solid #1e3a5f;color:#4a6080;font-family:Georgia,serif;font-size:0.54rem;letter-spacing:1px;padding:5px 10px;cursor:pointer;text-transform:uppercase;-webkit-appearance:none;appearance:none;outline:none;-webkit-transition:all 0.2s;transition:all 0.2s;}
+.filter-btn.active{border-color:#00d4ff;color:#00d4ff;}
+.ach-count{font-family:Georgia,serif;font-size:0.68rem;color:#4a6080;margin-bottom:10px;}
+.ach-count span{color:#ffd700;}
+
+/* Form */
+.log-row{display:-webkit-flex;display:flex;gap:8px;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:12px;}
+.ig{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:3px;-webkit-flex:1;flex:1;min-width:85px;}
+.ig-sm{-webkit-flex:0 0 120px;flex:0 0 120px;}
+.ig-xs{-webkit-flex:0 0 auto;flex:0 0 auto;}
+label{font-size:0.54rem;letter-spacing:1px;color:#4a6080;text-transform:uppercase;display:block;}
+input,select,textarea{background-color:rgba(0,0,0,0.55);border:1px solid #1e3a5f;color:#c8e6ff;font-family:“Courier New”,Courier,monospace;font-size:0.78rem;padding:9px 10px;outline:none;width:100%;-webkit-appearance:none;appearance:none;border-radius:0;}
+input:focus,select:focus{border-color:#00d4ff;}
+textarea{resize:vertical;min-height:50px;}
+
+/* Buttons */
+.btn{font-family:Georgia,serif;font-size:0.56rem;letter-spacing:1px;text-transform:uppercase;padding:10px 15px;border:1px solid;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none;border-radius:0;outline:none;}
+.btn-primary{background-color:#00d4ff;border-color:#00d4ff;color:#0a0e1a;font-weight:bold;}
+.btn-primary:active{background-color:transparent;color:#00d4ff;}
+.btn-green{background-color:#39ff14;border-color:#39ff14;color:#0a0e1a;font-weight:bold;}
+.btn-green:active{background-color:transparent;color:#39ff14;}
+.btn-orange{background-color:transparent;border-color:#ff6b35;color:#ff6b35;}
+.btn-orange:active{background-color:rgba(255,107,53,0.2);}
+.btn-danger{background-color:transparent;border-color:#ff3355;color:#ff3355;font-size:0.52rem;padding:4px 8px;}
+.btn-danger:active{background-color:rgba(255,51,85,0.15);}
+.btn-purple{background-color:#a855f7;border-color:#a855f7;color:#fff;font-weight:bold;}
+.btn-purple:active{background-color:transparent;color:#a855f7;}
+
+/* Timer */
+.timer-display{font-family:Georgia,“Times New Roman”,serif;font-size:clamp(1.9rem,7.5vw,3.4rem);font-weight:900;color:#39ff14;text-shadow:0 0 22px rgba(57,255,20,0.45);text-align:center;letter-spacing:6px;padding:14px 0;border:1px solid rgba(57,255,20,0.22);background-color:rgba(57,255,20,0.03);margin:10px 0;}
+.timer-controls{display:-webkit-flex;display:flex;gap:7px;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;}
+
+/* Pomodoro */
+.pomo-display{font-family:Georgia,serif;font-size:clamp(2.5rem,9vw,4.5rem);font-weight:900;text-align:center;letter-spacing:4px;padding:16px 0;border:1px solid rgba(168,85,247,0.3);margin:10px 0;-webkit-transition:color 0.5s;transition:color 0.5s;}
+.pomo-display.work-mode{color:#a855f7;text-shadow:0 0 24px rgba(168,85,247,0.5);}
+.pomo-display.break-mode{color:#39ff14;text-shadow:0 0 24px rgba(57,255,20,0.5);}
+.pomo-label{text-align:center;font-size:0.62rem;letter-spacing:3px;color:#4a6080;margin-bottom:6px;text-transform:uppercase;}
+.pomo-sessions{display:-webkit-flex;display:flex;gap:5px;-webkit-justify-content:center;justify-content:center;margin:8px 0;}
+.pomo-dot{width:12px;height:12px;border-radius:50%;border:1px solid #4a6080;background-color:transparent;-webkit-transition:background-color 0.3s;transition:background-color 0.3s;}
+.pomo-dot.done{background-color:#a855f7;border-color:#a855f7;}
+
+/* Progress */
+.prog-wrap{margin-bottom:12px;}
+.prog-label{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;font-size:0.58rem;color:#4a6080;margin-bottom:4px;}
+.prog-bar{height:6px;background-color:rgba(255,255,255,0.05);border:1px solid #1e3a5f;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#00d4ff,#39ff14);box-shadow:0 0 8px rgba(0,212,255,0.4);-webkit-transition:width 0.5s;transition:width 0.5s;width:0%;}
+.prog-fill.purple{background:linear-gradient(90deg,#a855f7,#00d4ff);}
+.prog-fill.orange{background:linear-gradient(90deg,#ff6b35,#ffd700);}
+
+/* Log list */
+.log-list{margin-top:14px;}
+.log-item{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:8px 10px;border-left:3px solid #00d4ff;background-color:rgba(0,212,255,0.04);margin-bottom:6px;font-size:0.72rem;gap:7px;-webkit-flex-wrap:wrap;flex-wrap:wrap;}
+.log-item.dishes{border-left-color:#ff6b35;background-color:rgba(255,107,53,0.04);}
+.log-item.study{border-left-color:#a855f7;background-color:rgba(168,85,247,0.04);}
+.log-item.other{border-left-color:#39ff14;background-color:rgba(57,255,20,0.04);}
+.log-main{-webkit-flex:1;flex:1;}
+.log-meta{color:#4a6080;font-size:0.58rem;}
+.log-xp{color:#ffd700;font-size:0.56rem;white-space:nowrap;}
+.empty{text-align:center;color:#4a6080;font-size:0.64rem;letter-spacing:2px;padding:24px;border:1px dashed #1e3a5f;}
+
+/* Mood tracker */
+.mood-row{display:-webkit-flex;display:flex;gap:8px;-webkit-justify-content:center;justify-content:center;margin:10px 0 16px;}
+.mood-btn{font-size:1.6rem;background:none;border:2px solid transparent;cursor:pointer;padding:6px;border-radius:4px;-webkit-transition:border-color 0.2s;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;}
+.mood-btn:active,.mood-btn.selected{border-color:#ffd700;}
+
+/* Streak */
+.streak-display{text-align:center;padding:16px;background-color:rgba(255,107,53,0.05);border:1px solid rgba(255,107,53,0.2);}
+.streak-num{font-family:Georgia,serif;font-size:3.5rem;font-weight:900;color:#ff6b35;text-shadow:0 0 20px rgba(255,107,53,0.5);line-height:1;}
+.streak-label{font-size:0.62rem;letter-spacing:3px;color:#4a6080;margin-top:4px;text-transform:uppercase;}
+.streak-best{font-size:0.64rem;color:#4a6080;margin-top:8px;}
+.streak-best span{color:#ffd700;}
+
+/* Weekly chart */
+.week-chart{display:-webkit-flex;display:flex;-webkit-align-items:flex-end;align-items:flex-end;gap:4px;height:80px;padding:0 2px;margin-bottom:6px;}
+.week-bar-wrap{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;gap:3px;height:100%;}
+.week-bar{width:100%;background-color:rgba(0,212,255,0.15);border-top:1px solid rgba(0,212,255,0.4);-webkit-transition:height 0.5s;transition:height 0.5s;min-height:2px;}
+.week-day{font-size:0.52rem;color:#4a6080;text-transform:uppercase;}
+.week-bar-wrap.today .week-bar{background-color:rgba(0,212,255,0.4);border-top-color:#00d4ff;}
+.week-bar-wrap.today .week-day{color:#00d4ff;}
+
+/* Notification */
+@-webkit-keyframes nin{from{opacity:0;-webkit-transform:translateY(20px)}to{opacity:1;-webkit-transform:translateY(0)}}
+@-webkit-keyframes nout{to{opacity:0;-webkit-transform:translateY(20px)}}
+@keyframes nin{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nout{to{opacity:0;transform:translateY(20px)}}
+.notif{position:fixed;bottom:20px;right:14px;background-color:#00d4ff;color:#0a0e1a;font-family:Georgia,serif;font-weight:bold;font-size:0.58rem;letter-spacing:1px;padding:10px 16px;z-index:9999;-webkit-animation:nin 0.3s ease,nout 0.3s ease 2.8s forwards;animation:nin 0.3s ease,nout 0.3s ease 2.8s forwards;box-shadow:0 0 18px rgba(0,212,255,0.4);max-width:280px;}
+.notif.gold{background-color:#ffd700;box-shadow:0 0 18px rgba(255,215,0,0.5);}
+.notif.purple{background-color:#a855f7;box-shadow:0 0 18px rgba(168,85,247,0.5);}
+
+/* Notes */
+.notes-area{width:100%;min-height:120px;background-color:rgba(0,0,0,0.4);border:1px solid #1e3a5f;color:#c8e6ff;font-family:“Courier New”,monospace;font-size:0.78rem;padding:12px;resize:vertical;outline:none;border-radius:0;}
+.notes-area:focus{border-color:#00d4ff;}
+
+/* Reset zone */
+.danger-zone{background-color:rgba(255,51,85,0.04);border:1px solid rgba(255,51,85,0.2);padding:14px;margin-top:16px;}
+.danger-title{font-size:0.62rem;letter-spacing:2px;color:#ff3355;text-transform:uppercase;margin-bottom:10px;}
+
+@media(max-width:480px){
+.ov-card{-webkit-flex:1 1 100%;flex:1 1 100%;}
+.ig-sm{-webkit-flex:1 1 100%;flex:1 1 100%;}
+.ach-item{width:100%;}
 }
-
-.section:nth-child(1) { animation-delay: 0.1s; }
-.section:nth-child(2) { animation-delay: 0.2s; }
-.section:nth-child(3) { animation-delay: 0.3s; }
-
-.section-title {
-font-family: ‘Playfair Display’, serif;
-font-size: 18px;
-font-weight: 700;
-color: var(–gold);
-margin-bottom: 18px;
-display: flex;
-align-items: center;
-gap: 10px;
-}
-
-.section-title::after {
-content: ‘’;
-flex: 1;
-height: 1px;
-background: linear-gradient(90deg, var(–border), transparent);
-}
-
-/* Setup grid */
-.setup-grid {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 14px;
-}
-
-@media (max-width: 500px) {
-.setup-grid { grid-template-columns: 1fr; }
-}
-
-.input-group {
-display: flex;
-flex-direction: column;
-gap: 6px;
-}
-
-.input-group label {
-font-size: 11px;
-text-transform: uppercase;
-letter-spacing: 1px;
-color: var(–muted);
-font-family: ‘DM Mono’, monospace;
-}
-
-.input-group input, .input-group select {
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: 8px;
-padding: 10px 14px;
-color: var(–text);
-font-family: ‘DM Mono’, monospace;
-font-size: 14px;
-outline: none;
-transition: border-color 0.2s;
-width: 100%;
-}
-
-.input-group input:focus, .input-group select:focus {
-border-color: var(–gold);
-}
-
-/* Play rows */
-.play-row {
-display: grid;
-grid-template-columns: 140px 1fr 1fr 80px;
-gap: 10px;
-align-items: center;
-padding: 12px 0;
-border-bottom: 1px solid var(–border);
-}
-
-@media (max-width: 550px) {
-.play-row {
-grid-template-columns: 1fr 1fr;
-grid-template-rows: auto auto;
-}
-.play-name { grid-column: 1 / -1; }
-}
-
-.play-row:last-child { border-bottom: none; }
-
-.play-name {
-font-family: ‘Playfair Display’, serif;
-font-size: 15px;
-font-weight: 700;
-color: var(–text);
-}
-
-.play-name span {
-display: block;
-font-family: ‘DM Sans’, sans-serif;
-font-size: 11px;
-color: var(–muted);
-font-weight: 400;
-margin-top: 2px;
-}
-
-.play-row input {
-background: var(–surface);
-border: 1px solid var(–border);
-border-radius: 8px;
-padding: 8px 12px;
-color: var(–text);
-font-family: ‘DM Mono’, monospace;
-font-size: 13px;
-outline: none;
-transition: border-color 0.2s;
-width: 100%;
-}
-
-.play-row input:focus { border-color: var(–gold); }
-
-.play-indicator {
-width: 10px;
-height: 10px;
-border-radius: 50%;
-display: inline-block;
-margin-right: 8px;
-}
-
-/* My play selector */
-.my-play-grid {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-gap: 10px;
-margin-top: 8px;
-}
-
-.play-btn {
-background: var(–surface);
-border: 2px solid var(–border);
-border-radius: 10px;
-padding: 12px;
-cursor: pointer;
-transition: all 0.2s;
-text-align: center;
-color: var(–muted);
-font-family: ‘DM Sans’, sans-serif;
-font-size: 13px;
-font-weight: 500;
-}
-
-.play-btn:hover { border-color: var(–gold); color: var(–text); }
-.play-btn.active {
-border-color: var(–gold);
-background: rgba(240,192,64,0.1);
-color: var(–gold);
-}
-
-/* Analyze button */
-.analyze-btn {
-width: 100%;
-padding: 16px;
-background: var(–gold);
-color: #0a0a0f;
-border: none;
-border-radius: 12px;
-font-family: ‘Playfair Display’, serif;
-font-size: 18px;
-font-weight: 700;
-cursor: pointer;
-margin-top: 20px;
-transition: all 0.2s;
-letter-spacing: 0.5px;
-}
-
-.analyze-btn:hover {
-background: #ffd060;
-transform: translateY(-1px);
-box-shadow: 0 8px 24px rgba(240,192,64,0.3);
-}
-
-.analyze-btn:active { transform: translateY(0); }
-
-/* Results */
-#results { display: none; }
-
-.results-header {
-text-align: center;
-margin-bottom: 28px;
-}
-
-.results-header h2 {
-font-family: ‘Playfair Display’, serif;
-font-size: 28px;
-font-weight: 900;
-color: var(–gold);
-}
-
-/* Winner card */
-.winner-card {
-background: linear-gradient(135deg, rgba(240,192,64,0.15), rgba(240,192,64,0.05));
-border: 2px solid var(–gold);
-border-radius: 16px;
-padding: 24px;
-text-align: center;
-margin-bottom: 20px;
-position: relative;
-overflow: hidden;
-}
-
-.winner-card::before {
-content: ‘👑’;
-position: absolute;
-font-size: 80px;
-opacity: 0.05;
-right: 20px;
-top: 10px;
-}
-
-.winner-card .label {
-font-size: 11px;
-text-transform: uppercase;
-letter-spacing: 2px;
-color: var(–gold);
-font-family: ‘DM Mono’, monospace;
-margin-bottom: 8px;
-}
-
-.winner-card .play-title {
-font-family: ‘Playfair Display’, serif;
-font-size: 32px;
-font-weight: 900;
-color: var(–gold);
-}
-
-.winner-card .win-prob {
-font-family: ‘DM Mono’, monospace;
-font-size: 48px;
-font-weight: 500;
-color: var(–gold);
-margin: 8px 0;
-}
-
-.winner-card .verdict {
-color: var(–muted);
-font-size: 14px;
-max-width: 400px;
-margin: 0 auto;
-}
-
-/* Stats grid */
-.stats-grid {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 12px;
-margin-bottom: 20px;
-}
-
-@media (max-width: 500px) {
-.stats-grid { grid-template-columns: 1fr 1fr; }
-}
-
-.stat-card {
-background: var(–card);
-border: 1px solid var(–border);
-border-radius: 12px;
-padding: 16px;
-text-align: center;
-}
-
-.stat-card .val {
-font-family: ‘DM Mono’, monospace;
-font-size: 24px;
-font-weight: 500;
-color: var(–gold);
-}
-
-.stat-card .lbl {
-font-size: 11px;
-color: var(–muted);
-text-transform: uppercase;
-letter-spacing: 1px;
-margin-top: 4px;
-}
-
-/* Play analysis table */
-.play-analysis {
-display: flex;
-flex-direction: column;
-gap: 12px;
-margin-bottom: 20px;
-}
-
-.play-analysis-row {
-background: var(–card);
-border: 1px solid var(–border);
-border-radius: 12px;
-padding: 16px;
-transition: border-color 0.2s;
-}
-
-.play-analysis-row.my-play {
-border-color: var(–gold);
-background: rgba(240,192,64,0.05);
-}
-
-.play-analysis-row.best {
-border-color: var(–accent3);
-}
-
-.pa-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 10px;
-flex-wrap: wrap;
-gap: 8px;
-}
-
-.pa-name {
-font-family: ‘Playfair Display’, serif;
-font-size: 17px;
-font-weight: 700;
-}
-
-.pa-badge {
-font-size: 10px;
-padding: 3px 8px;
-border-radius: 20px;
-font-family: ‘DM Mono’, monospace;
-text-transform: uppercase;
-letter-spacing: 1px;
-}
-
-.badge-you { background: rgba(240,192,64,0.2); color: var(–gold); }
-.badge-best { background: rgba(90,224,160,0.2); color: var(–accent3); }
-.badge-risky { background: rgba(224,90,90,0.2); color: var(–accent2); }
-
-.pa-bar-container {
-display: flex;
-align-items: center;
-gap: 10px;
-margin-bottom: 6px;
-}
-
-.pa-bar-label {
-font-size: 11px;
-color: var(–muted);
-width: 100px;
-font-family: ‘DM Mono’, monospace;
-flex-shrink: 0;
-}
-
-.pa-bar-track {
-flex: 1;
-height: 6px;
-background: var(–surface);
-border-radius: 3px;
-overflow: hidden;
-}
-
-.pa-bar-fill {
-height: 100%;
-border-radius: 3px;
-transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.pa-bar-val {
-font-size: 12px;
-font-family: ‘DM Mono’, monospace;
-color: var(–text);
-width: 40px;
-text-align: right;
-flex-shrink: 0;
-}
-
-/* Unknown students note */
-.unknown-note {
-background: rgba(90,160,224,0.1);
-border: 1px solid rgba(90,160,224,0.3);
-border-radius: 10px;
-padding: 14px;
-font-size: 13px;
-color: var(–muted);
-margin-bottom: 20px;
-font-family: ‘DM Mono’, monospace;
-}
-
-/* Insight box */
-.insight-box {
-background: var(–card);
-border-left: 3px solid var(–gold);
-border-radius: 0 12px 12px 0;
-padding: 16px;
-margin-bottom: 20px;
-}
-
-.insight-box h3 {
-font-family: ‘Playfair Display’, serif;
-font-size: 16px;
-color: var(–gold);
-margin-bottom: 10px;
-}
-
-.insight-box ul {
-list-style: none;
-display: flex;
-flex-direction: column;
-gap: 6px;
-}
-
-.insight-box ul li {
-font-size: 13px;
-color: var(–muted);
-padding-left: 16px;
-position: relative;
-}
-
-.insight-box ul li::before {
-content: ‘→’;
-position: absolute;
-left: 0;
-color: var(–gold);
-}
-
-/* Reset btn */
-.reset-btn {
-width: 100%;
-padding: 12px;
-background: transparent;
-color: var(–muted);
-border: 1px solid var(–border);
-border-radius: 10px;
-font-family: ‘DM Sans’, sans-serif;
-font-size: 14px;
-cursor: pointer;
-margin-top: 10px;
-transition: all 0.2s;
-}
-
-.reset-btn:hover { border-color: var(–gold); color: var(–gold); }
-
-/* Animations */
-@keyframes fadeDown {
-from { opacity: 0; transform: translateY(-20px); }
-to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeUp {
-from { opacity: 0; transform: translateY(20px); }
-to { opacity: 1; transform: translateY(0); }
-}
-
-.color-macbeth { color: #e05a5a; }
-.color-lear { color: #f0c040; }
-.color-caesar { color: #5a9ee0; }
-.color-venice { color: #5ae0a0; }
-.color-asyoulikeit { color: #c05ae0; }
-
-.dot-macbeth { background: #e05a5a; }
-.dot-lear { background: #f0c040; }
-.dot-caesar { background: #5a9ee0; }
-.dot-venice { background: #5ae0a0; }
-.dot-asyoulikeit { background: #c05ae0; }
-
-.bar-macbeth { background: linear-gradient(90deg, #e05a5a, #e08080); }
-.bar-lear { background: linear-gradient(90deg, #f0c040, #f0d060); }
-.bar-caesar { background: linear-gradient(90deg, #5a9ee0, #80b4e0); }
-.bar-venice { background: linear-gradient(90deg, #5ae0a0, #80e0b4); }
-.bar-asyoulikeit { background: linear-gradient(90deg, #c05ae0, #d080e0); }
 </style>
 
 </head>
 <body>
+<div class="grid-bg"></div>
 <div class="container">
 
-  <div class="header">
-    <h1>Essay Competition<br>Analyzer</h1>
-    <p>Shakespeare Strategy Tool · Win Probability Calculator</p>
+<header>
+  <div class="logo">SENKU <span>TRACKER</span></div>
+  <div class="tagline">10,000,000,000% Efficiency System</div>
+</header>
+
+<!-- XP Bar -->
+
+<div class="xp-bar-wrap">
+  <div class="xp-top">
+    <div class="level-badge" id="level-badge">⚗ LVL 1 — NOVICE</div>
+    <div class="xp-label" id="xp-label">0 / 100 XP</div>
   </div>
-
-  <!-- SETUP SECTION -->
-
-  <div class="section" id="setup-section">
-    <div class="section-title">⚙️ Competition Setup</div>
-    <div class="setup-grid">
-      <div class="input-group">
-        <label>Total Sections</label>
-        <input type="number" id="total-sections" value="4" min="1" max="20">
-      </div>
-      <div class="input-group">
-        <label>Students Per Section</label>
-        <input type="number" id="students-per-section" value="8" min="1" max="50">
-      </div>
-      <div class="input-group">
-        <label>Top Winners Selected</label>
-        <input type="number" id="top-winners" value="3" min="1" max="10">
-      </div>
-      <div class="input-group">
-        <label>Your Writing Rank (out of total)</label>
-        <input type="number" id="my-rank" value="7" min="1" max="999">
-      </div>
-    </div>
-  </div>
-
-  <!-- PLAY DATA SECTION -->
-
-  <div class="section">
-    <div class="section-title">📚 Enter Your Research Data</div>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:16px; font-family:'DM Mono',monospace;">
-      Enter how many students you KNOW are taking each play. Leave 0 if unknown.
-    </p>
-
-```
-<div id="play-rows">
-  <!-- Generated by JS -->
+  <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
 </div>
 
-<div style="margin-top:20px;">
-  <div class="section-title" style="font-size:15px;">🎯 Which Play Are YOU Taking?</div>
-  <div class="my-play-grid" id="my-play-grid">
-    <!-- Generated by JS -->
+<div class="date-bar">
+  <span id="dateStr">Loading...</span>
+  <span class="live-dot">● LIVE</span>
+  <span id="timeStr">--:--:--</span>
+</div>
+
+<div class="quote-bar" id="quote-bar">"Science is the key to unlock any door." — Senku Ishigami</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('dashboard',this)">📊 Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('dishes',this)">🍽️ Dishes</button>
+  <button class="tab-btn" onclick="switchTab('work',this)">💼 Work</button>
+  <button class="tab-btn" onclick="switchTab('study',this)">📚 Study</button>
+  <button class="tab-btn" onclick="switchTab('other',this)">⚡ Other</button>
+  <button class="tab-btn" onclick="switchTab('pomodoro',this)">🍅 Pomo</button>
+  <button class="tab-btn" onclick="switchTab('achievements',this)">🏆 Awards</button>
+  <button class="tab-btn" onclick="switchTab('notes',this)">📝 Notes</button>
+  <button class="tab-btn" onclick="switchTab('settings',this)">⚙ Settings</button>
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="tab-dashboard" class="panel active">
+  <div class="sec">⚛ Today's Overview</div>
+  <div class="ov-grid">
+    <div class="ov-card dishes"><div class="card-emoji">🍽️</div><div class="card-title">Dishes Washed</div><div class="card-num" id="dash-dishes">0</div><div class="card-sub">plates today</div></div>
+    <div class="ov-card work"><div class="card-emoji">💼</div><div class="card-title">Work Time</div><div class="card-num" id="dash-work">0 min</div><div class="card-sub">logged today</div></div>
+    <div class="ov-card study"><div class="card-emoji">📚</div><div class="card-title">Study Time</div><div class="card-num" id="dash-study">0 min</div><div class="card-sub">logged today</div></div>
+    <div class="ov-card other"><div class="card-emoji">⚡</div><div class="card-title">Other Tasks</div><div class="card-num" id="dash-other">0</div><div class="card-sub">completed</div></div>
+  </div>
+
+  <div class="sec">🔥 Streak</div>
+  <div class="streak-display">
+    <div class="streak-num" id="streak-num">0</div>
+    <div class="streak-label">Day Streak 🔥</div>
+    <div class="streak-best">Best streak: <span id="best-streak">0</span> days</div>
+  </div>
+
+  <div class="sec">📅 Last 7 Days Activity</div>
+  <div class="week-chart" id="week-chart"></div>
+  <div style="display:-webkit-flex;display:flex;gap:4px;">
+    <div id="week-labels" style="display:-webkit-flex;display:flex;gap:4px;width:100%;"></div>
+  </div>
+
+  <div class="sec">📈 All-Time Stats</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="total-dishes">0</div><div class="stat-label">Dishes</div></div>
+    <div class="stat-box"><div class="stat-num" id="total-work">0.0</div><div class="stat-label">Work Hrs</div></div>
+    <div class="stat-box"><div class="stat-num" id="total-study">0.0</div><div class="stat-label">Study Hrs</div></div>
+    <div class="stat-box"><div class="stat-num" id="total-xp">0</div><div class="stat-label">Total XP</div></div>
+    <div class="stat-box"><div class="stat-num" id="total-pomo">0</div><div class="stat-label">Pomodoros</div></div>
+    <div class="stat-box"><div class="stat-num" id="total-ach">0</div><div class="stat-label">Achievements</div></div>
+  </div>
+
+  <div class="sec">😊 Today's Mood</div>
+  <div class="mood-row" id="mood-row">
+    <button class="mood-btn" onclick="logMood(1,this)" title="Terrible">😭</button>
+    <button class="mood-btn" onclick="logMood(2,this)" title="Bad">😔</button>
+    <button class="mood-btn" onclick="logMood(3,this)" title="Okay">😐</button>
+    <button class="mood-btn" onclick="logMood(4,this)" title="Good">😊</button>
+    <button class="mood-btn" onclick="logMood(5,this)" title="Amazing">🤩</button>
+  </div>
+
+  <div class="sec">🔬 Activity Heatmap (60 days)</div>
+  <div class="heatmap-grid" id="heatmap"></div>
+  <div class="hm-legend"><div class="hm-cell"></div><span>None</span><div class="hm-cell l1"></div><span>Low</span><div class="hm-cell l2"></div><span>Mid</span><div class="hm-cell l3"></div><span>High</span><div class="hm-cell l4"></div><span>Max</span></div>
+</div>
+
+<!-- DISHES -->
+
+<div id="tab-dishes" class="panel">
+  <div class="sec">🍽️ Log Dishes</div>
+  <div class="log-row">
+    <div class="ig ig-sm"><label>Dishes Washed</label><input type="number" id="dish-count" placeholder="e.g. 12" min="1" inputmode="numeric"></div>
+    <div class="ig ig-sm"><label>Time (min)</label><input type="number" id="dish-time" placeholder="e.g. 15" min="1" inputmode="numeric"></div>
+    <div class="ig"><label>Notes</label><input type="text" id="dish-note" placeholder="after dinner..."></div>
+    <div class="ig ig-xs"><label>&nbsp;</label><button class="btn btn-primary" onclick="logDishes()">LOG +XP</button></div>
+  </div>
+  <div class="sec">⏱ Dish Timer</div>
+  <div class="timer-display" id="dish-timer">00:00:00</div>
+  <div class="timer-controls">
+    <button class="btn btn-green" onclick="startTimer('dish')">START</button>
+    <button class="btn btn-orange" onclick="pauseTimer('dish')">PAUSE</button>
+    <button class="btn btn-danger" onclick="resetTimer('dish')">RESET</button>
+  </div>
+  <div class="sec">📊 Dish Stats</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="dish-today">0</div><div class="stat-label">Today</div></div>
+    <div class="stat-box"><div class="stat-num" id="dish-week">0</div><div class="stat-label">This Week</div></div>
+    <div class="stat-box"><div class="stat-num" id="dish-alltime">0</div><div class="stat-label">All Time</div></div>
+    <div class="stat-box"><div class="stat-num" id="dish-best-day">0</div><div class="stat-label">Best Day</div></div>
+  </div>
+  <div class="log-list" id="dish-log-list"></div>
+</div>
+
+<!-- WORK -->
+
+<div id="tab-work" class="panel">
+  <div class="sec">💼 Log Work</div>
+  <div class="log-row">
+    <div class="ig"><label>Task</label><input type="text" id="work-task" placeholder="e.g. Report writing"></div>
+    <div class="ig ig-sm"><label>Duration (min)</label><input type="number" id="work-duration" placeholder="e.g. 45" min="1" inputmode="numeric"></div>
+    <div class="ig ig-xs"><label>&nbsp;</label><button class="btn btn-primary" onclick="logWork()">LOG +XP</button></div>
+  </div>
+  <div class="sec">🎯 Daily Goal</div>
+  <div class="prog-wrap"><div class="prog-label"><span>Work (8hr goal)</span><span id="work-prog-lbl">0 / 480 min</span></div><div class="prog-bar"><div class="prog-fill" id="work-prog-bar"></div></div></div>
+  <div class="sec">⏱ Work Timer</div>
+  <div class="timer-display" id="work-timer">00:00:00</div>
+  <div class="timer-controls">
+    <button class="btn btn-green" onclick="startTimer('work')">START</button>
+    <button class="btn btn-orange" onclick="pauseTimer('work')">PAUSE</button>
+    <button class="btn btn-danger" onclick="resetTimer('work')">RESET</button>
+  </div>
+  <div class="sec">📊 Work Stats</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="work-today">0</div><div class="stat-label">Today min</div></div>
+    <div class="stat-box"><div class="stat-num" id="work-week">0</div><div class="stat-label">Week min</div></div>
+    <div class="stat-box"><div class="stat-num" id="work-alltime">0.0</div><div class="stat-label">Total Hrs</div></div>
+    <div class="stat-box"><div class="stat-num" id="work-sessions">0</div><div class="stat-label">Sessions</div></div>
+  </div>
+  <div class="log-list" id="work-log-list"></div>
+</div>
+
+<!-- STUDY -->
+
+<div id="tab-study" class="panel">
+  <div class="sec">📚 Log Study</div>
+  <div class="log-row">
+    <div class="ig"><label>Subject</label><input type="text" id="study-subject" placeholder="e.g. Chemistry"></div>
+    <div class="ig"><label>Topic</label><input type="text" id="study-topic" placeholder="e.g. Atomic structure"></div>
+    <div class="ig ig-sm"><label>Duration (min)</label><input type="number" id="study-duration" placeholder="e.g. 60" min="1" inputmode="numeric"></div>
+    <div class="ig ig-xs"><label>&nbsp;</label><button class="btn btn-primary" onclick="logStudy()">LOG +XP</button></div>
+  </div>
+  <div class="sec">🎯 Daily Goal</div>
+  <div class="prog-wrap"><div class="prog-label"><span>Study (2hr goal)</span><span id="study-prog-lbl">0 / 120 min</span></div><div class="prog-bar"><div class="prog-fill purple" id="study-prog-bar"></div></div></div>
+  <div class="sec">⏱ Study Timer</div>
+  <div class="timer-display" id="study-timer">00:00:00</div>
+  <div class="timer-controls">
+    <button class="btn btn-green" onclick="startTimer('study')">START</button>
+    <button class="btn btn-orange" onclick="pauseTimer('study')">PAUSE</button>
+    <button class="btn btn-danger" onclick="resetTimer('study')">RESET</button>
+  </div>
+  <div class="sec">📊 Study Stats</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="study-today">0</div><div class="stat-label">Today min</div></div>
+    <div class="stat-box"><div class="stat-num" id="study-week">0</div><div class="stat-label">Week min</div></div>
+    <div class="stat-box"><div class="stat-num" id="study-alltime">0.0</div><div class="stat-label">Total Hrs</div></div>
+    <div class="stat-box"><div class="stat-num" id="study-sessions">0</div><div class="stat-label">Sessions</div></div>
+  </div>
+  <div class="log-list" id="study-log-list"></div>
+</div>
+
+<!-- OTHER -->
+
+<div id="tab-other" class="panel">
+  <div class="sec">⚡ Other Tasks</div>
+  <div class="log-row">
+    <div class="ig ig-sm">
+      <label>Category</label>
+      <select id="other-cat">
+        <option value="exercise">🏋️ Exercise</option>
+        <option value="cooking">🍳 Cooking</option>
+        <option value="cleaning">🧹 Cleaning</option>
+        <option value="errands">🏃 Errands</option>
+        <option value="hobby">🎨 Hobby</option>
+        <option value="sleep">😴 Sleep</option>
+        <option value="social">👥 Social</option>
+        <option value="health">💊 Health</option>
+        <option value="other">⚡ Other</option>
+      </select>
+    </div>
+    <div class="ig"><label>Task Name</label><input type="text" id="other-name" placeholder="e.g. 30 min run"></div>
+    <div class="ig ig-sm"><label>Duration (min)</label><input type="number" id="other-duration" placeholder="optional" inputmode="numeric"></div>
+    <div class="ig ig-xs"><label>&nbsp;</label><button class="btn btn-primary" onclick="logOther()">LOG +XP</button></div>
+  </div>
+  <div class="log-list" id="other-log-list"></div>
+</div>
+
+<!-- POMODORO -->
+
+<div id="tab-pomodoro" class="panel">
+  <div class="sec">🍅 Pomodoro Timer</div>
+  <div class="pomo-label" id="pomo-mode-label">WORK SESSION</div>
+  <div class="pomo-display work-mode" id="pomo-display">25:00</div>
+  <div class="pomo-sessions" id="pomo-dots">
+    <div class="pomo-dot"></div><div class="pomo-dot"></div><div class="pomo-dot"></div><div class="pomo-dot"></div>
+  </div>
+  <div class="timer-controls" style="margin-top:10px;">
+    <button class="btn btn-purple" onclick="startPomo()">START</button>
+    <button class="btn btn-orange" onclick="pausePomo()">PAUSE</button>
+    <button class="btn btn-danger" onclick="resetPomo()">RESET</button>
+  </div>
+  <div class="log-row" style="margin-top:16px;">
+    <div class="ig ig-sm"><label>Work (min)</label><input type="number" id="pomo-work-len" value="25" min="1" inputmode="numeric"></div>
+    <div class="ig ig-sm"><label>Break (min)</label><input type="number" id="pomo-break-len" value="5" min="1" inputmode="numeric"></div>
+    <div class="ig ig-xs"><label>&nbsp;</label><button class="btn btn-primary" onclick="applyPomoSettings()">APPLY</button></div>
+  </div>
+  <div class="sec">📊 Pomodoro Stats</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="pomo-today">0</div><div class="stat-label">Today</div></div>
+    <div class="stat-box"><div class="stat-num" id="pomo-total">0</div><div class="stat-label">All Time</div></div>
+    <div class="stat-box"><div class="stat-num" id="pomo-focus">0</div><div class="stat-label">Focus Hrs</div></div>
+  </div>
+  <div class="prog-wrap" style="margin-top:8px;"><div class="prog-label"><span>Daily Pomodoro Goal (8)</span><span id="pomo-prog-lbl">0 / 8</span></div><div class="prog-bar"><div class="prog-fill orange" id="pomo-prog-bar"></div></div></div>
+</div>
+
+<!-- ACHIEVEMENTS -->
+
+<div id="tab-achievements" class="panel">
+  <div class="sec">🏆 Achievements</div>
+  <div class="ach-count" id="ach-count"><span>0</span> / 100 Unlocked</div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterAch('all',this)">All</button>
+    <button class="filter-btn" onclick="filterAch('dishes',this)">🍽️ Dishes</button>
+    <button class="filter-btn" onclick="filterAch('work',this)">💼 Work</button>
+    <button class="filter-btn" onclick="filterAch('study',this)">📚 Study</button>
+    <button class="filter-btn" onclick="filterAch('streak',this)">🔥 Streak</button>
+    <button class="filter-btn" onclick="filterAch('special',this)">⭐ Special</button>
+    <button class="filter-btn" onclick="filterAch('earned',this)">✅ Earned</button>
+  </div>
+  <div class="ach-grid" id="ach-grid"></div>
+</div>
+
+<!-- NOTES -->
+
+<div id="tab-notes" class="panel">
+  <div class="sec">📝 Lab Notebook</div>
+  <textarea class="notes-area" id="notes-text" placeholder="Write your thoughts, plans, formulas...&#10;&#10;&quot;Even a thousand-year journey begins with a single step.&quot;" oninput="saveNotes()"></textarea>
+  <div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin-top:8px;">
+    <span style="font-size:0.58rem;color:#4a6080;" id="notes-saved">Auto-saved</span>
+    <button class="btn btn-danger" onclick="clearNotes()">CLEAR</button>
+  </div>
+
+  <div class="sec">📋 Daily Checklist</div>
+  <div id="checklist-items"></div>
+  <div class="log-row" style="margin-top:10px;">
+    <div class="ig"><label>New Item</label><input type="text" id="check-input" placeholder="e.g. Review notes" onkeydown="if(event.keyCode===13)addCheckItem()"></div>
+    <div class="ig ig-xs"><label>&nbsp;</label><button class="btn btn-primary" onclick="addCheckItem()">ADD</button></div>
   </div>
 </div>
 
-<button class="analyze-btn" onclick="analyze()">⚡ Calculate My Winning Probability</button>
-```
+<!-- SETTINGS -->
 
+<div id="tab-settings" class="panel">
+  <div class="sec">⚙ Goals</div>
+  <div class="log-row">
+    <div class="ig"><label>Daily Dishes Goal</label><input type="number" id="goal-dishes" value="20" min="1" inputmode="numeric"></div>
+    <div class="ig"><label>Daily Work Goal (min)</label><input type="number" id="goal-work" value="480" min="1" inputmode="numeric"></div>
+    <div class="ig"><label>Daily Study Goal (min)</label><input type="number" id="goal-study" value="120" min="1" inputmode="numeric"></div>
+  </div>
+  <div class="log-row">
+    <div class="ig ig-xs"><label>&nbsp;</label><button class="btn btn-primary" onclick="saveGoals()">SAVE GOALS</button></div>
   </div>
 
-  <!-- RESULTS SECTION -->
-
-  <div id="results">
-    <div class="section">
-      <div class="results-header">
-        <p style="font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;">Analysis Complete</p>
-        <h2>Your Competition Report</h2>
-      </div>
-
-```
-  <!-- Winner card -->
-  <div class="winner-card" id="winner-card">
-    <div class="label">Your Chosen Play</div>
-    <div class="play-title" id="result-play">-</div>
-    <div class="win-prob" id="result-prob">-</div>
-    <div class="label">Estimated Win Probability</div>
-    <div class="verdict" id="result-verdict">-</div>
+  <div class="sec">🎨 Name</div>
+  <div class="log-row">
+    <div class="ig"><label>Your Name / Alias</label><input type="text" id="user-name" placeholder="e.g. Senku" maxlength="20"></div>
+    <div class="ig ig-xs"><label>&nbsp;</label><button class="btn btn-primary" onclick="saveName()">SAVE</button></div>
   </div>
 
-  <!-- Stats -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="val" id="stat-total">-</div>
-      <div class="lbl">Total Competitors</div>
-    </div>
-    <div class="stat-card">
-      <div class="val" id="stat-known">-</div>
-      <div class="lbl">Students Tracked</div>
-    </div>
-    <div class="stat-card">
-      <div class="val" id="stat-unknown">-</div>
-      <div class="lbl">Untracked Students</div>
-    </div>
-    <div class="stat-card">
-      <div class="val" id="stat-base">-</div>
-      <div class="lbl">Base Win Chance</div>
-    </div>
-    <div class="stat-card">
-      <div class="val" id="stat-rank">-</div>
-      <div class="lbl">Your Writing Rank</div>
-    </div>
-    <div class="stat-card">
-      <div class="val" id="stat-competition">-</div>
-      <div class="lbl">Competition Level</div>
-    </div>
+  <div class="sec">📤 Data</div>
+  <div class="timer-controls" style="-webkit-justify-content:flex-start;justify-content:flex-start;gap:8px;">
+    <button class="btn btn-green" onclick="exportData()">EXPORT JSON</button>
+    <button class="btn btn-orange" onclick="document.getElementById('import-file').click()">IMPORT JSON</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
   </div>
 
-  <!-- Unknown note -->
-  <div class="unknown-note" id="unknown-note"></div>
-
-  <!-- Play analysis -->
-  <div class="section-title" style="margin-bottom:14px;">📊 All Plays Analysis</div>
-  <div class="play-analysis" id="play-analysis"></div>
-
-  <!-- Insight -->
-  <div class="insight-box">
-    <h3>💡 Strategic Insights</h3>
-    <ul id="insights-list"></ul>
+  <div class="danger-zone">
+    <div class="danger-title">⚠ Danger Zone</div>
+    <button class="btn btn-danger" onclick="confirmReset()">RESET ALL DATA</button>
   </div>
-
-  <button class="reset-btn" onclick="reset()">↩ Update Data & Recalculate</button>
 </div>
-```
 
-  </div>
-
-</div>
+</div><!-- /container -->
 
 <script>
-const PLAYS = [
-  { id: 'macbeth', name: 'Macbeth', short: 'Ambition & guilt', color: 'macbeth', contentScore: 95, basePopularity: 0.35 },
-  { id: 'lear', name: 'King Lear', short: 'Power & betrayal', color: 'lear', contentScore: 95, basePopularity: 0.25 },
-  { id: 'caesar', name: 'Julius Caesar', short: 'Honor & politics', color: 'caesar', contentScore: 85, basePopularity: 0.18 },
-  { id: 'venice', name: 'Merchant of Venice', short: 'Justice & mercy', color: 'venice', contentScore: 80, basePopularity: 0.14 },
-  { id: 'asyoulikeit', name: 'As You Like It', short: 'Love & identity', color: 'asyoulikeit', contentScore: 60, basePopularity: 0.08 },
+// ════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════
+var KEY = 'senku_v3';
+function getData() {
+  try { var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : defaultData(); }
+  catch(e) { return defaultData(); }
+}
+function defaultData() {
+  return { logs:[], xp:0, level:1, pomoDone:0, pomoToday:0, pomoDate:'', bestStreak:0, goals:{dishes:20,work:480,study:120}, name:'Senku', notes:'', checklist:[], earnedAch:[], mood:{}, pomoWorkLen:25, pomoBreakLen:5 };
+}
+function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
+
+// ════════════════════════════════════════════════════════
+// ACHIEVEMENTS (100)
+// ════════════════════════════════════════════════════════
+var ACHIEVEMENTS = [
+  // DISHES (25)
+  {id:'d1',   cat:'dishes', emoji:'🍽️',  name:'First Wash',        desc:'Wash your first dish',              xp:10,  rarity:'common',    check:function(d){return dishTotal(d)>=1;}},
+  {id:'d2',   cat:'dishes', emoji:'🫧',  name:'Soapy Start',       desc:'Wash 10 dishes total',              xp:15,  rarity:'common',    check:function(d){return dishTotal(d)>=10;}},
+  {id:'d3',   cat:'dishes', emoji:'🥄',  name:'Spoon Cleaner',     desc:'Wash 25 dishes total',              xp:20,  rarity:'common',    check:function(d){return dishTotal(d)>=25;}},
+  {id:'d4',   cat:'dishes', emoji:'🍴',  name:'Utensil Master',    desc:'Wash 50 dishes total',              xp:30,  rarity:'common',    check:function(d){return dishTotal(d)>=50;}},
+  {id:'d5',   cat:'dishes', emoji:'🥣',  name:'Bowl Champion',     desc:'Wash 100 dishes total',             xp:50,  rarity:'rare',      check:function(d){return dishTotal(d)>=100;}},
+  {id:'d6',   cat:'dishes', emoji:'🏺',  name:'Pottery Pro',       desc:'Wash 200 dishes total',             xp:80,  rarity:'rare',      check:function(d){return dishTotal(d)>=200;}},
+  {id:'d7',   cat:'dishes', emoji:'🌊',  name:'Wave Rider',        desc:'Wash 500 dishes total',             xp:120, rarity:'epic',      check:function(d){return dishTotal(d)>=500;}},
+  {id:'d8',   cat:'dishes', emoji:'💧',  name:'Hydro Legend',      desc:'Wash 1000 dishes total',            xp:200, rarity:'legendary', check:function(d){return dishTotal(d)>=1000;}},
+  {id:'d9',   cat:'dishes', emoji:'⚡',  name:'Speed Washer',      desc:'Wash 10 dishes in under 5 min',     xp:40,  rarity:'rare',      check:function(d){return d.logs.some(function(l){return l.type==='dishes'&&l.count>=10&&l.time>0&&l.time<=5;});}},
+  {id:'d10',  cat:'dishes', emoji:'🚀',  name:'Turbo Scrub',       desc:'Wash 20 dishes in under 10 min',    xp:60,  rarity:'rare',      check:function(d){return d.logs.some(function(l){return l.type==='dishes'&&l.count>=20&&l.time>0&&l.time<=10;});}},
+  {id:'d11',  cat:'dishes', emoji:'🌅',  name:'Morning Washer',    desc:'Log dishes 5 days in a row',        xp:50,  rarity:'rare',      check:function(d){return dishStreak(d)>=5;}},
+  {id:'d12',  cat:'dishes', emoji:'🌙',  name:'Night Owl Dishes',  desc:'Log dishes 10 days in a row',       xp:80,  rarity:'epic',      check:function(d){return dishStreak(d)>=10;}},
+  {id:'d13',  cat:'dishes', emoji:'📅',  name:'Month of Dishes',   desc:'Log dishes 30 days in a row',       xp:150, rarity:'legendary', check:function(d){return dishStreak(d)>=30;}},
+  {id:'d14',  cat:'dishes', emoji:'🎯',  name:'Precision Washer',  desc:'Log exact 15 dishes in one session',xp:25,  rarity:'common',    check:function(d){return d.logs.some(function(l){return l.type==='dishes'&&l.count===15;});}},
+  {id:'d15',  cat:'dishes', emoji:'💯',  name:'The Full Stack',    desc:'Wash 50 dishes in a single day',    xp:70,  rarity:'epic',      check:function(d){return bestDishDay(d)>=50;}},
+  {id:'d16',  cat:'dishes', emoji:'🏆',  name:'Dish God',          desc:'Wash 100 dishes in a single day',   xp:120, rarity:'legendary', check:function(d){return bestDishDay(d)>=100;}},
+  {id:'d17',  cat:'dishes', emoji:'🫗',  name:'Squeaky Clean',     desc:'Complete 20 dish sessions',         xp:40,  rarity:'rare',      check:function(d){return d.logs.filter(function(l){return l.type==='dishes';}).length>=20;}},
+  {id:'d18',  cat:'dishes', emoji:'🧴',  name:'Soap Sommelier',    desc:'Complete 50 dish sessions',         xp:80,  rarity:'epic',      check:function(d){return d.logs.filter(function(l){return l.type==='dishes';}).length>=50;}},
+  {id:'d19',  cat:'dishes', emoji:'🫧',  name:'Bubble Expert',     desc:'Spend 5 total hours washing dishes',xp:60,  rarity:'rare',      check:function(d){return dishTotalTime(d)>=300;}},
+  {id:'d20',  cat:'dishes', emoji:'⏱',  name:'Time Lord Dishes',  desc:'Spend 10 hrs total washing',        xp:100, rarity:'epic',      check:function(d){return dishTotalTime(d)>=600;}},
+  {id:'d21',  cat:'dishes', emoji:'🪣',  name:'Bucket Brigade',    desc:'Log dishes in morning and night',   xp:30,  rarity:'common',    check:function(d){return d.logs.filter(function(l){return l.type==='dishes';}).length>=2;}},
+  {id:'d22',  cat:'dishes', emoji:'🥈',  name:'Silver Scrubber',   desc:'Wash 150 dishes total',             xp:60,  rarity:'rare',      check:function(d){return dishTotal(d)>=150;}},
+  {id:'d23',  cat:'dishes', emoji:'🥇',  name:'Gold Scrubber',     desc:'Wash 300 dishes total',             xp:100, rarity:'epic',      check:function(d){return dishTotal(d)>=300;}},
+  {id:'d24',  cat:'dishes', emoji:'💎',  name:'Diamond Dishes',    desc:'Wash 750 dishes total',             xp:150, rarity:'legendary', check:function(d){return dishTotal(d)>=750;}},
+  {id:'d25',  cat:'dishes', emoji:'👑',  name:'Dishwashing King',  desc:'Wash 2000 dishes total',            xp:300, rarity:'legendary', check:function(d){return dishTotal(d)>=2000;}},
+
+  // WORK (20)
+  {id:'w1',   cat:'work',   emoji:'💼',  name:'Clocked In',        desc:'Log your first work session',       xp:10,  rarity:'common',    check:function(d){return workTotal(d)>=1;}},
+  {id:'w2',   cat:'work',   emoji:'⏰',  name:'Early Grind',       desc:'Log 1 hour of work',                xp:20,  rarity:'common',    check:function(d){return workTotal(d)>=60;}},
+  {id:'w3',   cat:'work',   emoji:'🔥',  name:'On Fire',           desc:'Log 5 hours of work total',         xp:35,  rarity:'common',    check:function(d){return workTotal(d)>=300;}},
+  {id:'w4',   cat:'work',   emoji:'💪',  name:'Hustle Mode',       desc:'Log 10 hours of work total',        xp:50,  rarity:'rare',      check:function(d){return workTotal(d)>=600;}},
+  {id:'w5',   cat:'work',   emoji:'🧠',  name:'Deep Worker',       desc:'Log 25 hours of work total',        xp:80,  rarity:'rare',      check:function(d){return workTotal(d)>=1500;}},
+  {id:'w6',   cat:'work',   emoji:'🏋️',  name:'Grind Master',      desc:'Log 50 hours of work total',        xp:120, rarity:'epic',      check:function(d){return workTotal(d)>=3000;}},
+  {id:'w7',   cat:'work',   emoji:'🦅',  name:'Eagle Eye',         desc:'Log 100 hours of work total',       xp:200, rarity:'legendary', check:function(d){return workTotal(d)>=6000;}},
+  {id:'w8',   cat:'work',   emoji:'🎯',  name:'Full Day',          desc:'Hit your 8hr work goal in a day',   xp:60,  rarity:'rare',      check:function(d){return d.logs.filter(function(l){return l.type==='work'&&dailySum(d,'work',l.date)>=480;}).length>0;}},
+  {id:'w9',   cat:'work',   emoji:'📅',  name:'Work Week',         desc:'Log work 5 days in a row',          xp:70,  rarity:'rare',      check:function(d){return workStreak(d)>=5;}},
+  {id:'w10',  cat:'work',   emoji:'🗓',  name:'Fortnight Grind',   desc:'Log work 14 days in a row',         xp:120, rarity:'epic',      check:function(d){return workStreak(d)>=14;}},
+  {id:'w11',  cat:'work',   emoji:'📆',  name:'Month Grind',       desc:'Log work 30 days in a row',         xp:200, rarity:'legendary', check:function(d){return workStreak(d)>=30;}},
+  {id:'w12',  cat:'work',   emoji:'🌊',  name:'Flow State',        desc:'Log a 3-hour single work session',  xp:50,  rarity:'rare',      check:function(d){return d.logs.some(function(l){return l.type==='work'&&l.duration>=180;});}},
+  {id:'w13',  cat:'work',   emoji:'🌋',  name:'Power Hour x5',     desc:'Log a 5-hour single work session',  xp:80,  rarity:'epic',      check:function(d){return d.logs.some(function(l){return l.type==='work'&&l.duration>=300;});}},
+  {id:'w14',  cat:'work',   emoji:'🔮',  name:'Task Machine',      desc:'Complete 50 work sessions',         xp:90,  rarity:'epic',      check:function(d){return d.logs.filter(function(l){return l.type==='work';}).length>=50;}},
+  {id:'w15',  cat:'work',   emoji:'🤖',  name:'Automation God',    desc:'Complete 100 work sessions',        xp:150, rarity:'legendary', check:function(d){return d.logs.filter(function(l){return l.type==='work';}).length>=100;}},
+  {id:'w16',  cat:'work',   emoji:'🌟',  name:'Overachiever',      desc:'Log 10+ work hours in one day',     xp:100, rarity:'epic',      check:function(d){return d.logs.some(function(l){return l.type==='work'&&dailySum(d,'work',l.date)>=600;});}},
+  {id:'w17',  cat:'work',   emoji:'🚀',  name:'Rocket Fuel',       desc:'Log work 7 days in a row',          xp:100, rarity:'epic',      check:function(d){return workStreak(d)>=7;}},
+  {id:'w18',  cat:'work',   emoji:'💰',  name:'200 Hours Club',    desc:'Log 200 hours of work total',       xp:300, rarity:'legendary', check:function(d){return workTotal(d)>=12000;}},
+  {id:'w19',  cat:'work',   emoji:'🎖',  name:'Centurion',         desc:'Log work sessions 100 days total',  xp:250, rarity:'legendary', check:function(d){return new Set(d.logs.filter(function(l){return l.type==='work';}).map(function(l){return l.date;})).size>=100;}},
+  {id:'w20',  cat:'work',   emoji:'⚔',  name:'Iron Will',         desc:'Complete 200 work sessions',        xp:250, rarity:'legendary', check:function(d){return d.logs.filter(function(l){return l.type==='work';}).length>=200;}},
+
+  // STUDY (20)
+  {id:'s1',   cat:'study',  emoji:'📚',  name:'Open Book',         desc:'Log your first study session',      xp:10,  rarity:'common',    check:function(d){return studyTotal(d)>=1;}},
+  {id:'s2',   cat:'study',  emoji:'🔭',  name:'Curious Mind',      desc:'Log 1 hour of study',               xp:20,  rarity:'common',    check:function(d){return studyTotal(d)>=60;}},
+  {id:'s3',   cat:'study',  emoji:'🧪',  name:'Lab Rat',           desc:'Log 5 hours of study total',        xp:35,  rarity:'common',    check:function(d){return studyTotal(d)>=300;}},
+  {id:'s4',   cat:'study',  emoji:'🔬',  name:'Scientist',         desc:'Log 10 hours of study total',       xp:50,  rarity:'rare',      check:function(d){return studyTotal(d)>=600;}},
+  {id:'s5',   cat:'study',  emoji:'🧬',  name:'Researcher',        desc:'Log 25 hours of study total',       xp:80,  rarity:'rare',      check:function(d){return studyTotal(d)>=1500;}},
+  {id:'s6',   cat:'study',  emoji:'⚗️',  name:'Alchemist',         desc:'Log 50 hours of study total',       xp:120, rarity:'epic',      check:function(d){return studyTotal(d)>=3000;}},
+  {id:'s7',   cat:'study',  emoji:'🌌',  name:'Dr. Stone',         desc:'Log 100 hours of study total',      xp:200, rarity:'legendary', check:function(d){return studyTotal(d)>=6000;}},
+  {id:'s8',   cat:'study',  emoji:'📖',  name:'Speed Reader',      desc:'Log a 3hr single study session',    xp:50,  rarity:'rare',      check:function(d){return d.logs.some(function(l){return l.type==='study'&&l.duration>=180;});}},
+  {id:'s9',   cat:'study',  emoji:'🧮',  name:'Math Wizard',       desc:'Study math or physics 10 times',    xp:60,  rarity:'rare',      check:function(d){return d.logs.filter(function(l){return l.type==='study'&&l.subject&&(l.subject.toLowerCase().indexOf('math')>=0||l.subject.toLowerCase().indexOf('phys')>=0);}).length>=10;}},
+  {id:'s10',  cat:'study',  emoji:'⚡',  name:'Chem Master',       desc:'Study chemistry 10 times',          xp:60,  rarity:'rare',      check:function(d){return d.logs.filter(function(l){return l.type==='study'&&l.subject&&l.subject.toLowerCase().indexOf('chem')>=0;}).length>=10;}},
+  {id:'s11',  cat:'study',  emoji:'🔢',  name:'Polymath',          desc:'Study 5 different subjects',        xp:70,  rarity:'epic',      check:function(d){return new Set(d.logs.filter(function(l){return l.type==='study'&&l.subject;}).map(function(l){return l.subject.toLowerCase();})).size>=5;}},
+  {id:'s12',  cat:'study',  emoji:'🎓',  name:'Graduate',          desc:'Study 10 different subjects',       xp:120, rarity:'epic',      check:function(d){return new Set(d.logs.filter(function(l){return l.type==='study'&&l.subject;}).map(function(l){return l.subject.toLowerCase();})).size>=10;}},
+  {id:'s13',  cat:'study',  emoji:'📅',  name:'Study Streak 5',    desc:'Study 5 days in a row',             xp:60,  rarity:'rare',      check:function(d){return studyStreak(d)>=5;}},
+  {id:'s14',  cat:'study',  emoji:'📆',  name:'Study Streak 14',   desc:'Study 14 days in a row',            xp:100, rarity:'epic',      check:function(d){return studyStreak(d)>=14;}},
+  {id:'s15',  cat:'study',  emoji:'🗓',  name:'Study Streak 30',   desc:'Study 30 days in a row',            xp:200, rarity:'legendary', check:function(d){return studyStreak(d)>=30;}},
+  {id:'s16',  cat:'study',  emoji:'🌙',  name:'Night Scholar',     desc:'Complete 50 study sessions',        xp:80,  rarity:'epic',      check:function(d){return d.logs.filter(function(l){return l.type==='study';}).length>=50;}},
+  {id:'s17',  cat:'study',  emoji:'🏛',  name:'The Academy',       desc:'Log study 100 days total',          xp:200, rarity:'legendary', check:function(d){return new Set(d.logs.filter(function(l){return l.type==='study';}).map(function(l){return l.date;})).size>=100;}},
+  {id:'s18',  cat:'study',  emoji:'🧩',  name:'Deep Dive',         desc:'Study 4+ hours in one day',         xp:70,  rarity:'epic',      check:function(d){return d.logs.some(function(l){return l.type==='study'&&dailySum(d,'study',l.date)>=240;});}},
+  {id:'s19',  cat:'study',  emoji:'📕',  name:'Bookworm',          desc:'Complete 100 study sessions',       xp:150, rarity:'legendary', check:function(d){return d.logs.filter(function(l){return l.type==='study';}).length>=100;}},
+  {id:'s20',  cat:'study',  emoji:'🌠',  name:'200hr Scholar',     desc:'Log 200 total study hours',         xp:300, rarity:'legendary', check:function(d){return studyTotal(d)>=12000;}},
+
+  // STREAK (10)
+  {id:'st1',  cat:'streak', emoji:'🔥',  name:'Getting Started',   desc:'Keep a 3-day streak',               xp:20,  rarity:'common',    check:function(d){return calcStreak(d)>=3;}},
+  {id:'st2',  cat:'streak', emoji:'🌶',  name:'Hot Streak',        desc:'Keep a 7-day streak',               xp:50,  rarity:'rare',      check:function(d){return calcStreak(d)>=7;}},
+  {id:'st3',  cat:'streak', emoji:'🏃',  name:'Two Weeks Strong',  desc:'Keep a 14-day streak',              xp:80,  rarity:'rare',      check:function(d){return calcStreak(d)>=14;}},
+  {id:'st4',  cat:'streak', emoji:'🗓',  name:'Month Warrior',     desc:'Keep a 30-day streak',              xp:150, rarity:'epic',      check:function(d){return calcStreak(d)>=30;}},
+  {id:'st5',  cat:'streak', emoji:'🌿',  name:'Two Months',        desc:'Keep a 60-day streak',              xp:250, rarity:'legendary', check:function(d){return calcStreak(d)>=60;}},
+  {id:'st6',  cat:'streak', emoji:'💯',  name:'Century',           desc:'Keep a 100-day streak',             xp:400, rarity:'legendary', check:function(d){return calcStreak(d)>=100;}},
+  {id:'st7',  cat:'streak', emoji:'🌟',  name:'Half Year',         desc:'Keep a 180-day streak',             xp:600, rarity:'legendary', check:function(d){return calcStreak(d)>=180;}},
+  {id:'st8',  cat:'streak', emoji:'👑',  name:'Year King',         desc:'Keep a 365-day streak',             xp:1000,rarity:'legendary', check:function(d){return calcStreak(d)>=365;}},
+  {id:'st9',  cat:'streak', emoji:'🔁',  name:'Comeback Kid',      desc:'Rebuild streak to 7 after a break', xp:60,  rarity:'rare',      check:function(d){return d.bestStreak>=7&&calcStreak(d)>=7;}},
+  {id:'st10', cat:'streak', emoji:'⚗',  name:'The Stone Formula', desc:'Best streak exceeds 21 days',       xp:100, rarity:'epic',      check:function(d){return d.bestStreak>=21;}},
+
+  // SPECIAL / COMBO (25)
+  {id:'sp1',  cat:'special',emoji:'🔬',  name:'All-Rounder',       desc:'Log all 4 categories in one day',   xp:60,  rarity:'rare',      check:function(d){return isAllRounderDay(d);}},
+  {id:'sp2',  cat:'special',emoji:'🧑‍🔬', name:'Senku Mode',        desc:'Log all 4 categories 7 days in row',xp:150, rarity:'epic',      check:function(d){return senkulWeek(d);}},
+  {id:'sp3',  cat:'special',emoji:'🍅',  name:'Pomo Novice',       desc:'Complete 1 Pomodoro session',       xp:15,  rarity:'common',    check:function(d){return d.pomoDone>=1;}},
+  {id:'sp4',  cat:'special',emoji:'🍅',  name:'Pomo Warrior',      desc:'Complete 25 Pomodoro sessions',     xp:60,  rarity:'rare',      check:function(d){return d.pomoDone>=25;}},
+  {id:'sp5',  cat:'special',emoji:'🍅',  name:'Pomo Legend',       desc:'Complete 100 Pomodoro sessions',    xp:150, rarity:'epic',      check:function(d){return d.pomoDone>=100;}},
+  {id:'sp6',  cat:'special',emoji:'🍅',  name:'Pomo God',          desc:'Complete 500 Pomodoro sessions',    xp:300, rarity:'legendary', check:function(d){return d.pomoDone>=500;}},
+  {id:'sp7',  cat:'special',emoji:'📝',  name:'Note Taker',        desc:'Write at least 100 chars in notes', xp:20,  rarity:'common',    check:function(d){return d.notes&&d.notes.length>=100;}},
+  {id:'sp8',  cat:'special',emoji:'📓',  name:'Novelist',          desc:'Write 1000 chars in notes',         xp:50,  rarity:'rare',      check:function(d){return d.notes&&d.notes.length>=1000;}},
+  {id:'sp9',  cat:'special',emoji:'😊',  name:'Happy Logger',      desc:'Log a 5/5 mood',                    xp:20,  rarity:'common',    check:function(d){return Object.values(d.mood||{}).some(function(m){return m===5;});}},
+  {id:'sp10', cat:'special',emoji:'😤',  name:'Mood Tracker',      desc:'Log mood 7 days in a row',          xp:40,  rarity:'rare',      check:function(d){return moodStreak(d)>=7;}},
+  {id:'sp11', cat:'special',emoji:'✅',  name:'Checklist Hero',    desc:'Complete 10 checklist items',       xp:30,  rarity:'common',    check:function(d){return (d.checkDone||0)>=10;}},
+  {id:'sp12', cat:'special',emoji:'📋',  name:'Task Commander',    desc:'Complete 50 checklist items',       xp:70,  rarity:'rare',      check:function(d){return (d.checkDone||0)>=50;}},
+  {id:'sp13', cat:'special',emoji:'⭐',  name:'500 XP',            desc:'Earn 500 total XP',                 xp:50,  rarity:'rare',      check:function(d){return d.xp>=500;}},
+  {id:'sp14', cat:'special',emoji:'🌟',  name:'1000 XP',           desc:'Earn 1000 total XP',                xp:100, rarity:'epic',      check:function(d){return d.xp>=1000;}},
+  {id:'sp15', cat:'special',emoji:'💫',  name:'5000 XP',           desc:'Earn 5000 total XP',                xp:200, rarity:'legendary', check:function(d){return d.xp>=5000;}},
+  {id:'sp16', cat:'special',emoji:'🏅',  name:'Level 5',           desc:'Reach Level 5',                     xp:80,  rarity:'rare',      check:function(d){return d.level>=5;}},
+  {id:'sp17', cat:'special',emoji:'🎖',  name:'Level 10',          desc:'Reach Level 10',                    xp:150, rarity:'epic',      check:function(d){return d.level>=10;}},
+  {id:'sp18', cat:'special',emoji:'👑',  name:'Level 20',          desc:'Reach Level 20',                    xp:300, rarity:'legendary', check:function(d){return d.level>=20;}},
+  {id:'sp19', cat:'special',emoji:'🎪',  name:'Century Logs',      desc:'Make 100 total log entries',        xp:100, rarity:'epic',      check:function(d){return d.logs.length>=100;}},
+  {id:'sp20', cat:'special',emoji:'🌌',  name:'Millennium Logs',   desc:'Make 500 total log entries',        xp:250, rarity:'legendary', check:function(d){return d.logs.length>=500;}},
+  {id:'sp21', cat:'special',emoji:'🏋️',  name:'Exercise Lover',    desc:'Log exercise 20 times',             xp:60,  rarity:'rare',      check:function(d){return d.logs.filter(function(l){return l.type==='other'&&l.cat==='exercise';}).length>=20;}},
+  {id:'sp22', cat:'special',emoji:'🍳',  name:'Master Chef',       desc:'Log cooking 15 times',              xp:50,  rarity:'rare',      check:function(d){return d.logs.filter(function(l){return l.type==='other'&&l.cat==='cooking';}).length>=15;}},
+  {id:'sp23', cat:'special',emoji:'🧹',  name:'Clean Freak',       desc:'Log cleaning 20 times',             xp:50,  rarity:'rare',      check:function(d){return d.logs.filter(function(l){return l.type==='other'&&l.cat==='cleaning';}).length>=20;}},
+  {id:'sp24', cat:'special',emoji:'🎭',  name:'Night Logger',      desc:'Have 10 days with 3+ categories',   xp:80,  rarity:'epic',      check:function(d){return multiCatDays(d,3)>=10;}},
+  {id:'sp25', cat:'special',emoji:'🔮',  name:'The 10 Billion %',  desc:'Unlock 50 achievements',            xp:500, rarity:'legendary', check:function(d){return (d.earnedAch||[]).length>=50;}},
 ];
 
-let myPlay = 'venice';
+// ════════════════════════════════════════════════════════
+// HELPER FUNCTIONS
+// ════════════════════════════════════════════════════════
+function dishTotal(d)    { return d.logs.filter(function(l){return l.type==='dishes';}).reduce(function(s,l){return s+l.count;},0); }
+function dishTotalTime(d){ return d.logs.filter(function(l){return l.type==='dishes'&&l.time;}).reduce(function(s,l){return s+l.time;},0); }
+function workTotal(d)    { return d.logs.filter(function(l){return l.type==='work';}).reduce(function(s,l){return s+l.duration;},0); }
+function studyTotal(d)   { return d.logs.filter(function(l){return l.type==='study';}).reduce(function(s,l){return s+l.duration;},0); }
 
-// Build play rows
-function buildUI() {
-  const rowsEl = document.getElementById('play-rows');
-  rowsEl.innerHTML = PLAYS.map(p => `
-    <div class="play-row">
-      <div class="play-name">
-        <span class="play-indicator dot-${p.color}"></span>${p.name}
-        <span>${p.short}</span>
-      </div>
-      <div class="input-group" style="margin:0">
-        <label style="font-size:10px">Known takers</label>
-        <input type="number" id="known-${p.id}" value="0" min="0" max="999" placeholder="0">
-      </div>
-      <div class="input-group" style="margin:0">
-        <label style="font-size:10px">Confidence %</label>
-        <input type="number" id="conf-${p.id}" value="80" min="0" max="100" placeholder="80">
-      </div>
-      <div style="text-align:center; font-family:'DM Mono',monospace; font-size:12px; color:var(--muted)">
-        <span id="est-${p.id}">~0</span><br>
-        <span style="font-size:10px">est. total</span>
-      </div>
-    </div>
-  `).join('');
+function bestDishDay(d) {
+  var days={};
+  d.logs.filter(function(l){return l.type==='dishes';}).forEach(function(l){ days[l.date]=(days[l.date]||0)+l.count; });
+  return Math.max.apply(null,[0].concat(Object.values(days)));
+}
 
-  // Live update estimates
-  PLAYS.forEach(p => {
-    document.getElementById(`known-${p.id}`).addEventListener('input', updateEstimates);
-    document.getElementById(`conf-${p.id}`).addEventListener('input', updateEstimates);
+function dailySum(d, type, date) {
+  return d.logs.filter(function(l){return l.type===type&&l.date===date;}).reduce(function(s,l){return s+(l.count||l.duration||0);},0);
+}
+
+function calcStreak(d) {
+  var dates = new Set(d.logs.map(function(l){return l.date;}));
+  var streak=0, cur=new Date();
+  while(true) { var ds=cur.toISOString().split('T')[0]; if(dates.has(ds)){streak++;cur.setDate(cur.getDate()-1);}else break; }
+  return streak;
+}
+
+function typeStreak(d, type) {
+  var dates = new Set(d.logs.filter(function(l){return l.type===type;}).map(function(l){return l.date;}));
+  var streak=0, cur=new Date();
+  while(true){ var ds=cur.toISOString().split('T')[0]; if(dates.has(ds)){streak++;cur.setDate(cur.getDate()-1);}else break; }
+  return streak;
+}
+function dishStreak(d)  { return typeStreak(d,'dishes'); }
+function workStreak(d)  { return typeStreak(d,'work'); }
+function studyStreak(d) { return typeStreak(d,'study'); }
+
+function moodStreak(d) {
+  var streak=0, cur=new Date();
+  for(var i=0;i<365;i++) { var ds=cur.toISOString().split('T')[0]; if(d.mood&&d.mood[ds]){streak++;cur.setDate(cur.getDate()-1);}else break; }
+  return streak;
+}
+
+function isAllRounderDay(d) {
+  var dates = new Set(d.logs.map(function(l){return l.date;}));
+  var found=false;
+  dates.forEach(function(date){
+    var types = new Set(d.logs.filter(function(l){return l.date===date;}).map(function(l){return l.type;}));
+    if(types.has('dishes')&&types.has('work')&&types.has('study')&&types.has('other')) found=true;
   });
-
-  document.getElementById('total-sections').addEventListener('input', updateEstimates);
-  document.getElementById('students-per-section').addEventListener('input', updateEstimates);
-
-  // My play buttons
-  const myGrid = document.getElementById('my-play-grid');
-  myGrid.innerHTML = PLAYS.map(p => `
-    <button class="play-btn ${myPlay === p.id ? 'active' : ''}" onclick="selectPlay('${p.id}')">${p.name}</button>
-  `).join('');
-
-  updateEstimates();
+  return found;
 }
 
-function selectPlay(id) {
-  myPlay = id;
-  document.querySelectorAll('.play-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
+function senkulWeek(d) {
+  var cur=new Date(),count=0;
+  for(var i=0;i<7;i++) {
+    var ds=cur.toISOString().split('T')[0];
+    var types=new Set(d.logs.filter(function(l){return l.date===ds;}).map(function(l){return l.type;}));
+    if(types.has('dishes')&&types.has('work')&&types.has('study')&&types.has('other')) count++;
+    cur.setDate(cur.getDate()-1);
+  }
+  return count>=7;
 }
 
-function getTotal() {
-  const sections = parseInt(document.getElementById('total-sections').value) || 4;
-  const perSection = parseInt(document.getElementById('students-per-section').value) || 8;
-  return sections * perSection;
+function multiCatDays(d, n) {
+  var days={};
+  d.logs.forEach(function(l){ if(!days[l.date]) days[l.date]=new Set(); days[l.date].add(l.type); });
+  return Object.values(days).filter(function(s){return s.size>=n;}).length;
 }
 
-function updateEstimates() {
-  const total = getTotal();
-  const knownTotal = PLAYS.reduce((s, p) => s + (parseInt(document.getElementById(`known-${p.id}`).value) || 0), 0);
-  const unknown = Math.max(0, total - knownTotal);
+// ════════════════════════════════════════════════════════
+// LEVELS
+// ════════════════════════════════════════════════════════
+var LEVELS = [
+  {lvl:1,name:'Novice',xp:0},{lvl:2,name:'Apprentice',xp:100},{lvl:3,name:'Trainee',xp:250},{lvl:4,name:'Adept',xp:450},
+  {lvl:5,name:'Scholar',xp:700},{lvl:6,name:'Analyst',xp:1000},{lvl:7,name:'Expert',xp:1400},{lvl:8,name:'Specialist',xp:1900},
+  {lvl:9,name:'Mastermind',xp:2500},{lvl:10,name:'Virtuoso',xp:3200},{lvl:11,name:'Prodigy',xp:4000},{lvl:12,name:'Sage',xp:5000},
+  {lvl:13,name:'Architect',xp:6200},{lvl:14,name:'Pioneer',xp:7600},{lvl:15,name:'Innovator',xp:9200},{lvl:16,name:'Genius',xp:11000},
+  {lvl:17,name:'Oracle',xp:13200},{lvl:18,name:'Titan',xp:15700},{lvl:19,name:'Legend',xp:18500},{lvl:20,name:'Dr. Stone',xp:22000}
+];
 
-  PLAYS.forEach(p => {
-    const known = parseInt(document.getElementById(`known-${p.id}`).value) || 0;
-    const conf = (parseInt(document.getElementById(`conf-${p.id}`).value) || 80) / 100;
-    const estFromUnknown = Math.round(unknown * p.basePopularity);
-    const adjustedKnown = Math.round(known * conf + known * (1 - conf) * 0.5);
-    const est = adjustedKnown + Math.round(estFromUnknown * (1 - conf * 0.3));
-    document.getElementById(`est-${p.id}`).textContent = `~${Math.min(est, total)}`;
+function getLevelInfo(xp) {
+  var cur=LEVELS[0],next=LEVELS[1];
+  for(var i=0;i<LEVELS.length;i++){
+    if(xp>=LEVELS[i].xp){ cur=LEVELS[i]; next=LEVELS[i+1]||{xp:cur.xp+5000,name:'∞'}; }
+  }
+  return {cur:cur,next:next};
+}
+
+function addXP(amount) {
+  var d=getData();
+  var oldLevel=d.level||1;
+  d.xp=(d.xp||0)+amount;
+  var info=getLevelInfo(d.xp);
+  d.level=info.cur.lvl;
+  save(d);
+  updateXPBar(d);
+  if(d.level>oldLevel) {
+    notify('⬆ LEVEL UP! Now Level '+d.level+' — '+info.cur.name,'gold');
+  }
+}
+
+function updateXPBar(d) {
+  d=d||getData();
+  var info=getLevelInfo(d.xp||0);
+  var pct=0;
+  if(info.next&&info.next.xp>info.cur.xp) {
+    pct=((d.xp-info.cur.xp)/(info.next.xp-info.cur.xp)*100);
+    pct=Math.min(100,Math.max(0,pct));
+  }
+  document.getElementById('level-badge').textContent='⚗ LVL '+info.cur.lvl+' — '+(d.name||'Senku')+' ('+info.cur.name+')';
+  document.getElementById('xp-label').textContent=(d.xp||0)+' / '+info.next.xp+' XP';
+  document.getElementById('xp-fill').style.width=pct+'%';
+}
+
+// ════════════════════════════════════════════════════════
+// QUOTES
+// ════════════════════════════════════════════════════════
+var QUOTES = [
+  '"Science is the key to unlock any door." — Senku',
+  '"10 billion percent!" — Senku Ishigami',
+  '"Even a thousand-year journey begins with a single step."',
+  '"The strongest weapon is the human mind."',
+  '"Get excited! This is science!" — Senku',
+  '"Every second you waste is a second you could be learning."',
+  '"Obstacles are just unsolved equations."',
+  '"Consistency beats talent every single time."',
+  '"The only way out is through — Senku would agree."',
+  '"Small daily improvements compound into massive results."',
+  '"You are in a lab, and life is the experiment."',
+  '"Calculate the odds, then defy them."',
+  '"Hard work beats genius when genius doesn\'t work hard."',
+  '"Science doesn\'t care about your feelings — only your effort."',
+  '"The universe rewards those who stay curious."',
+];
+
+function rotateQuote() {
+  var q=document.getElementById('quote-bar');
+  if(q) q.textContent=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+}
+setInterval(rotateQuote, 30000);
+
+// ════════════════════════════════════════════════════════
+// CLOCK
+// ════════════════════════════════════════════════════════
+function updateClock() {
+  var now=new Date();
+  document.getElementById('dateStr').textContent=now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('timeStr').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+}
+function pad(n){return String(n).padStart(2,'0');}
+setInterval(updateClock,1000); updateClock();
+
+// ════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════
+function switchTab(id,btn) {
+  var ps=document.querySelectorAll('.panel'),bs=document.querySelectorAll('.tab-btn');
+  for(var i=0;i<ps.length;i++) ps[i].classList.remove('active');
+  for(var i=0;i<bs.length;i++) bs[i].classList.remove('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='dashboard'){refreshDashboard();}
+  if(id==='achievements'){renderAchievements('all');}
+}
+
+// ════════════════════════════════════════════════════════
+// TIMERS
+// ════════════════════════════════════════════════════════
+var TS={dish:{r:false,e:0,iv:null},work:{r:false,e:0,iv:null},study:{r:false,e:0,iv:null}};
+function fmtTime(s){return pad(Math.floor(s/3600))+':'+pad(Math.floor((s%3600)/60))+':'+pad(s%60);}
+function startTimer(t){
+  if(TS[t].r)return; TS[t].r=true;
+  TS[t].iv=setInterval(function(){TS[t].e++;document.getElementById(t+'-timer').textContent=fmtTime(TS[t].e);},1000);
+}
+function pauseTimer(t){
+  TS[t].r=false; clearInterval(TS[t].iv);
+  var m=Math.round(TS[t].e/60);
+  if(m>0){if(t==='dish')document.getElementById('dish-time').value=m;if(t==='work')document.getElementById('work-duration').value=m;if(t==='study')document.getElementById('study-duration').value=m;}
+}
+function resetTimer(t){clearInterval(TS[t].iv);TS[t]={r:false,e:0,iv:null};document.getElementById(t+'-timer').textContent='00:00:00';}
+
+// ════════════════════════════════════════════════════════
+// POMODORO
+// ════════════════════════════════════════════════════════
+var PO={running:false,break:false,elapsed:0,workLen:25,breakLen:5,session:0,iv:null};
+function startPomo(){
+  if(PO.running)return; PO.running=true;
+  var total=(PO.break?PO.breakLen:PO.workLen)*60;
+  PO.iv=setInterval(function(){
+    PO.elapsed++;
+    var rem=total-PO.elapsed;
+    if(rem<=0){
+      clearInterval(PO.iv); PO.running=false;
+      if(!PO.break){
+        PO.session++; updatePomoDots();
+        var d=getData(); d.pomoDone=(d.pomoDone||0)+1;
+        var td=todayStr(); if(d.pomoDate!==td){d.pomoToday=0;d.pomoDate=td;} d.pomoToday=(d.pomoToday||0)+1;
+        save(d); addXP(20); checkAchievements();
+        notify('🍅 Pomodoro done! +20 XP. Take a break!','purple');
+        PO.break=true; PO.elapsed=0;
+      } else {
+        PO.break=false; PO.elapsed=0;
+        notify('☕ Break over! Back to work!');
+      }
+      updatePomoDisplay();
+      return;
+    }
+    updatePomoDisplay();
+  },1000);
+}
+function pausePomo(){PO.running=false;clearInterval(PO.iv);}
+function resetPomo(){clearInterval(PO.iv);PO={running:false,break:false,elapsed:0,workLen:parseInt(document.getElementById('pomo-work-len').value)||25,breakLen:parseInt(document.getElementById('pomo-break-len').value)||5,session:PO.session,iv:null};updatePomoDisplay();}
+function applyPomoSettings(){PO.workLen=parseInt(document.getElementById('pomo-work-len').value)||25;PO.breakLen=parseInt(document.getElementById('pomo-break-len').value)||5;resetPomo();}
+function updatePomoDisplay(){
+  var total=(PO.break?PO.breakLen:PO.workLen)*60;
+  var rem=Math.max(0,total-PO.elapsed);
+  var el=document.getElementById('pomo-display');
+  el.textContent=pad(Math.floor(rem/60))+':'+pad(rem%60);
+  el.className='pomo-display '+(PO.break?'break-mode':'work-mode');
+  document.getElementById('pomo-mode-label').textContent=PO.break?'BREAK TIME ☕':'WORK SESSION 🔥';
+  var d=getData();
+  var today=todayStr(); var pt=d.pomoDate===today?d.pomoToday:0;
+  document.getElementById('pomo-today').textContent=pt;
+  document.getElementById('pomo-total').textContent=d.pomoDone||0;
+  document.getElementById('pomo-focus').textContent=((d.pomoDone||0)*PO.workLen/60).toFixed(1);
+  document.getElementById('pomo-prog-bar').style.width=Math.min(100,(pt/8)*100)+'%';
+  document.getElementById('pomo-prog-lbl').textContent=pt+' / 8';
+}
+function updatePomoDots(){
+  var dots=document.querySelectorAll('.pomo-dot');
+  for(var i=0;i<dots.length;i++) dots[i].classList.toggle('done',i<(PO.session%4));
+}
+
+// ════════════════════════════════════════════════════════
+// NOTIFY
+// ════════════════════════════════════════════════════════
+function notify(msg,type){
+  var old=document.querySelector('.notif'); if(old)old.parentNode.removeChild(old);
+  var el=document.createElement('div'); el.className='notif'+(type?' '+type:''); el.textContent=msg;
+  document.body.appendChild(el); setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},3200);
+}
+function todayStr(){return new Date().toISOString().split('T')[0];}
+
+// ════════════════════════════════════════════════════════
+// LOGGING
+// ════════════════════════════════════════════════════════
+function logDishes(){
+  var count=parseInt(document.getElementById('dish-count').value),time=parseInt(document.getElementById('dish-time').value)||0,note=document.getElementById('dish-note').value.trim();
+  if(!count||count<1){notify('⚠ Enter dish count!');return;}
+  var d=getData(); d.logs.push({type:'dishes',count:count,time:time,note:note,date:todayStr(),ts:Date.now()}); save(d);
+  document.getElementById('dish-count').value=''; document.getElementById('dish-time').value=''; document.getElementById('dish-note').value='';
+  var xpEarned=Math.ceil(count*0.5)+5; addXP(xpEarned); checkAchievements();
+  renderLogs('dishes'); updateDishStats(); refreshDashboard();
+  notify('✅ '+count+' dishes logged! +'+xpEarned+' XP');
+}
+function logWork(){
+  var task=document.getElementById('work-task').value.trim(),dur=parseInt(document.getElementById('work-duration').value);
+  if(!task){notify('⚠ Enter task name!');return;} if(!dur||dur<1){notify('⚠ Enter duration!');return;}
+  var d=getData(); d.logs.push({type:'work',task:task,duration:dur,date:todayStr(),ts:Date.now()}); save(d);
+  document.getElementById('work-task').value=''; document.getElementById('work-duration').value='';
+  var xpEarned=Math.ceil(dur*0.3)+10; addXP(xpEarned); checkAchievements();
+  renderLogs('work'); updateWorkStats(); updateProgress(); refreshDashboard();
+  notify('✅ '+dur+' min work! +'+xpEarned+' XP');
+}
+function logStudy(){
+  var sub=document.getElementById('study-subject').value.trim(),top=document.getElementById('study-topic').value.trim(),dur=parseInt(document.getElementById('study-duration').value);
+  if(!sub){notify('⚠ Enter subject!');return;} if(!dur||dur<1){notify('⚠ Enter duration!');return;}
+  var d=getData(); d.logs.push({type:'study',subject:sub,topic:top,duration:dur,date:todayStr(),ts:Date.now()}); save(d);
+  document.getElementById('study-subject').value=''; document.getElementById('study-topic').value=''; document.getElementById('study-duration').value='';
+  var xpEarned=Math.ceil(dur*0.4)+10; addXP(xpEarned); checkAchievements();
+  renderLogs('study'); updateStudyStats(); updateProgress(); refreshDashboard();
+  notify('✅ '+dur+' min study! +'+xpEarned+' XP');
+}
+function logOther(){
+  var cat=document.getElementById('other-cat').value,name=document.getElementById('other-name').value.trim(),dur=parseInt(document.getElementById('other-duration').value)||0;
+  if(!name){notify('⚠ Enter task name!');return;}
+  var d=getData(); d.logs.push({type:'other',cat:cat,name:name,duration:dur,date:todayStr(),ts:Date.now()}); save(d);
+  document.getElementById('other-name').value=''; document.getElementById('other-duration').value='';
+  var xpEarned=(dur?Math.ceil(dur*0.2):5)+5; addXP(xpEarned); checkAchievements();
+  renderLogs('other'); refreshDashboard();
+  notify('✅ Logged: '+name+'! +'+xpEarned+' XP');
+}
+function logMood(val,btn){
+  var d=getData(); if(!d.mood)d.mood={}; d.mood[todayStr()]=val; save(d);
+  var btns=document.querySelectorAll('.mood-btn'); for(var i=0;i<btns.length;i++)btns[i].classList.remove('selected');
+  btn.classList.add('selected'); checkAchievements();
+  var labels=['','😭 Terrible','😔 Bad','😐 Okay','😊 Good','🤩 Amazing!'];
+  notify('Mood logged: '+labels[val]);
+}
+function deleteLog(ts){
+  var d=getData(); d.logs=d.logs.filter(function(l){return l.ts!==ts;}); save(d);
+  renderAllLogs(); refreshDashboard(); updateProgress(); updateAllStats(); notify('🗑 Deleted');
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER LOGS
+// ════════════════════════════════════════════════════════
+function timeAgo(ts){var d=Math.floor((Date.now()-ts)/60000);if(d<1)return'just now';if(d<60)return d+'m ago';if(d<1440)return Math.floor(d/60)+'h ago';return Math.floor(d/1440)+'d ago';}
+function renderLogs(type){
+  var d=getData(),logs=d.logs.filter(function(l){return l.type===type;}).reverse(),el=document.getElementById(type+'-log-list');
+  if(!el)return;
+  if(!logs.length){el.innerHTML='<div class="empty">NO ENTRIES YET — START LOGGING</div>';return;}
+  var html='',shown=Math.min(logs.length,20);
+  for(var i=0;i<shown;i++){
+    var l=logs[i],main='';
+    if(type==='dishes') main='<b>'+l.count+'</b> dishes'+(l.time?' in '+l.time+' min':'')+(l.note?' — '+l.note:'');
+    if(type==='work')   main='<b>'+l.task+'</b> — '+l.duration+' min';
+    if(type==='study')  main='<b>'+l.subject+'</b>'+(l.topic?': '+l.topic:'')+' — '+l.duration+' min';
+    if(type==='other')  main='<b>'+l.name+'</b>'+(l.duration?' — '+l.duration+' min':'');
+    html+='<div class="log-item '+type+'"><div class="log-main">'+main+'</div><div class="log-meta">'+timeAgo(l.ts)+'</div><button class="btn btn-danger" onclick="deleteLog('+l.ts+')">DEL</button></div>';
+  }
+  if(logs.length>20) html+='<div class="empty">...and '+(logs.length-20)+' more entries</div>';
+  el.innerHTML=html;
+}
+function renderAllLogs(){['dishes','work','study','other'].forEach(function(t){renderLogs(t);});}
+
+// ════════════════════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════════════════════
+function weekDates(){
+  var d=[]; var cur=new Date();
+  for(var i=6;i>=0;i--){var c=new Date(cur);c.setDate(c.getDate()-i);d.push(c.toISOString().split('T')[0]);}
+  return d;
+}
+function dayLabel(ds){var days=['SUN','MON','TUE','WED','THU','FRI','SAT'];return days[new Date(ds+'T12:00:00').getDay()];}
+
+function updateDishStats(){
+  var d=getData(),today=todayStr();
+  var td=d.logs.filter(function(l){return l.type==='dishes'&&l.date===today;}).reduce(function(s,l){return s+l.count;},0);
+  var wk=weekDates(); var wd=d.logs.filter(function(l){return l.type==='dishes'&&wk.indexOf(l.date)>=0;}).reduce(function(s,l){return s+l.count;},0);
+  var at=dishTotal(d);
+  var days={}; d.logs.filter(function(l){return l.type==='dishes';}).forEach(function(l){days[l.date]=(days[l.date]||0)+l.count;});
+  var bd=Math.max.apply(null,[0].concat(Object.values(days)));
+  set('dish-today',td); set('dish-week',wd); set('dish-alltime',at); set('dish-best-day',bd);
+}
+function updateWorkStats(){
+  var d=getData(),today=todayStr();
+  var td=d.logs.filter(function(l){return l.type==='work'&&l.date===today;}).reduce(function(s,l){return s+l.duration;},0);
+  var wk=weekDates(); var wd=d.logs.filter(function(l){return l.type==='work'&&wk.indexOf(l.date)>=0;}).reduce(function(s,l){return s+l.duration;},0);
+  var at=workTotal(d); var sess=d.logs.filter(function(l){return l.type==='work';}).length;
+  set('work-today',td); set('work-week',wd); set('work-alltime',(at/60).toFixed(1)); set('work-sessions',sess);
+}
+function updateStudyStats(){
+  var d=getData(),today=todayStr();
+  var td=d.logs.filter(function(l){return l.type==='study'&&l.date===today;}).reduce(function(s,l){return s+l.duration;},0);
+  var wk=weekDates(); var wd=d.logs.filter(function(l){return l.type==='study'&&wk.indexOf(l.date)>=0;}).reduce(function(s,l){return s+l.duration;},0);
+  var at=studyTotal(d); var sess=d.logs.filter(function(l){return l.type==='study';}).length;
+  set('study-today',td); set('study-week',wd); set('study-alltime',(at/60).toFixed(1)); set('study-sessions',sess);
+}
+function updateAllStats(){updateDishStats();updateWorkStats();updateStudyStats();}
+function set(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+
+function updateProgress(){
+  var d=getData(),today=todayStr(),g=d.goals||{work:480,study:120};
+  var tw=d.logs.filter(function(l){return l.type==='work'&&l.date===today;}).reduce(function(s,l){return s+l.duration;},0);
+  var ts=d.logs.filter(function(l){return l.type==='study'&&l.date===today;}).reduce(function(s,l){return s+l.duration;},0);
+  var gw=g.work||480, gs=g.study||120;
+  set('work-prog-lbl',tw+' / '+gw+' min'); var wpb=document.getElementById('work-prog-bar'); if(wpb)wpb.style.width=Math.min(100,tw/gw*100)+'%';
+  set('study-prog-lbl',ts+' / '+gs+' min'); var spb=document.getElementById('study-prog-bar'); if(spb)spb.style.width=Math.min(100,ts/gs*100)+'%';
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+function refreshDashboard(){
+  var d=getData(),today=todayStr();
+  var td=d.logs.filter(function(l){return l.type==='dishes'&&l.date===today;}).reduce(function(s,l){return s+l.count;},0);
+  var tw=d.logs.filter(function(l){return l.type==='work'&&l.date===today;}).reduce(function(s,l){return s+l.duration;},0);
+  var ts=d.logs.filter(function(l){return l.type==='study'&&l.date===today;}).reduce(function(s,l){return s+l.duration;},0);
+  var to=d.logs.filter(function(l){return l.type==='other'&&l.date===today;}).length;
+  set('dash-dishes',td); set('dash-work',tw+' min'); set('dash-study',ts+' min'); set('dash-other',to);
+  set('total-dishes',dishTotal(d)); set('total-work',(workTotal(d)/60).toFixed(1)); set('total-study',(studyTotal(d)/60).toFixed(1));
+  set('total-xp',d.xp||0); set('total-pomo',d.pomoDone||0); set('total-ach',(d.earnedAch||[]).length);
+
+  // Streak
+  var str=calcStreak(d);
+  if(str>=(d.bestStreak||0)){d.bestStreak=str;save(d);}
+  set('streak-num',str); set('best-streak',d.bestStreak||0);
+
+  // Week chart
+  buildWeekChart(d);
+
+  // Heatmap
+  buildHeatmap(d);
+
+  // Mood
+  var todayMood=d.mood&&d.mood[today];
+  var mbtns=document.querySelectorAll('.mood-btn');
+  for(var i=0;i<mbtns.length;i++) mbtns[i].classList.remove('selected');
+  if(todayMood) { var mb=document.querySelectorAll('.mood-btn')[todayMood-1]; if(mb)mb.classList.add('selected'); }
+
+  updateXPBar(d);
+}
+
+function buildWeekChart(d){
+  var wk=weekDates(),today=todayStr();
+  var maxAct=0;
+  var acts=wk.map(function(date){
+    var v=d.logs.filter(function(l){return l.date===date;}).length;
+    if(v>maxAct)maxAct=v; return v;
   });
+  var chartEl=document.getElementById('week-chart');
+  if(!chartEl)return;
+  var html='';
+  for(var i=0;i<wk.length;i++){
+    var h=maxAct>0?Math.max(4,Math.round(acts[i]/maxAct*70)):4;
+    var isToday=wk[i]===today;
+    html+='<div class="week-bar-wrap'+(isToday?' today':'')+'"><div class="week-bar" style="height:'+h+'px;margin-top:'+(70-h)+'px;"></div><div class="week-day">'+dayLabel(wk[i])+'</div></div>';
+  }
+  chartEl.innerHTML=html;
 }
 
-function analyze() {
-  const total = getTotal();
-  const winners = parseInt(document.getElementById('top-winners').value) || 3;
-  const myRank = parseInt(document.getElementById('my-rank').value) || 7;
-  const baseProb = (winners / total) * 100;
+function buildHeatmap(d){
+  var el=document.getElementById('heatmap'); if(!el)return;
+  var days={}; d.logs.forEach(function(l){days[l.date]=(days[l.date]||0)+1;});
+  var max=Math.max.apply(null,[1].concat(Object.values(days)));
+  var html=''; var cur=new Date();
+  for(var i=59;i>=0;i--){
+    var c=new Date(cur); c.setDate(c.getDate()-i);
+    var ds=c.toISOString().split('T')[0];
+    var v=days[ds]||0; var lvl=0;
+    if(v>0) lvl=v/max<0.25?1:v/max<0.5?2:v/max<0.75?3:4;
+    html+='<div class="hm-cell'+(lvl?' l'+lvl:'')+'" title="'+ds+': '+v+' logs"></div>';
+  }
+  el.innerHTML=html;
+}
 
-  // Gather data
-  const knownTotal = PLAYS.reduce((s, p) => s + (parseInt(document.getElementById(`known-${p.id}`).value) || 0), 0);
-  const unknown = Math.max(0, total - knownTotal);
-
-  const playData = PLAYS.map(p => {
-    const known = parseInt(document.getElementById(`known-${p.id}`).value) || 0;
-    const conf = (parseInt(document.getElementById(`conf-${p.id}`).value) || 80) / 100;
-    const estFromUnknown = unknown * p.basePopularity;
-    const estimated = known + Math.round(estFromUnknown);
-    return { ...p, known, conf, estimated: Math.max(1, Math.min(estimated, total)) };
+// ════════════════════════════════════════════════════════
+// ACHIEVEMENTS
+// ════════════════════════════════════════════════════════
+function checkAchievements(){
+  var d=getData();
+  if(!d.earnedAch) d.earnedAch=[];
+  var newOnes=[];
+  ACHIEVEMENTS.forEach(function(a){
+    if(d.earnedAch.indexOf(a.id)<0&&a.check(d)){
+      d.earnedAch.push(a.id);
+      newOnes.push(a);
+    }
   });
+  if(newOnes.length>0){
+    save(d);
+    setTimeout(function(){
+      newOnes.forEach(function(a,i){
+        setTimeout(function(){
+          notify('🏆 ACHIEVEMENT: '+a.name+' +'+a.xp+' XP','gold');
+        },i*1200);
+      });
+      updateXPBar(d);
+      set('total-ach',(d.earnedAch||[]).length);
+      renderAchievements(window._achFilter||'all');
+    },200);
+  }
+}
 
-  // Writing skill multiplier (rank 1 = best)
-  const skillMultiplier = Math.max(0.5, 1 + (total - myRank) / total * 0.8);
+var _achFilter='all';
+function filterAch(cat,btn){
+  _achFilter=cat;
+  var fbtns=document.querySelectorAll('.filter-btn');
+  for(var i=0;i<fbtns.length;i++)fbtns[i].classList.remove('active');
+  btn.classList.add('active');
+  renderAchievements(cat);
+}
 
-  // Calculate win probability for each play
-  playData.forEach(p => {
-    const crowdPenalty = p.estimated / total;
-    const contentBonus = p.contentScore / 100;
-    const uniquenessBonus = 1 - crowdPenalty;
-    
-    // Weighted formula
-    const raw = baseProb * skillMultiplier * (0.4 + uniquenessBonus * 0.4 + contentBonus * 0.2) * (winners / Math.max(1, p.estimated));
-    p.winProb = Math.min(95, Math.max(2, raw)).toFixed(1);
+function renderAchievements(cat){
+  var d=getData(); if(!d.earnedAch)d.earnedAch=[];
+  var list=ACHIEVEMENTS;
+  if(cat==='earned') list=ACHIEVEMENTS.filter(function(a){return d.earnedAch.indexOf(a.id)>=0;});
+  else if(cat!=='all') list=ACHIEVEMENTS.filter(function(a){return a.cat===cat;});
+  var earned=d.earnedAch.length;
+  set('ach-count',earned);
+  var el=document.getElementById('ach-grid'); if(!el)return;
+  var html='';
+  list.forEach(function(a){
+    var isEarned=d.earnedAch.indexOf(a.id)>=0;
+    html+='<div class="ach-item'+(isEarned?' earned':'')+(a.rarity==='legendary'&&!isEarned?' secret':'')+'"><div class="ach-emoji">'+(isEarned?a.emoji:'🔒')+'</div><span class="ach-rarity rarity-'+a.rarity+'">'+a.rarity.toUpperCase()+'</span><div class="ach-name">'+a.name+'</div><div class="ach-desc">'+(isEarned?a.desc:a.desc)+'</div>'+(isEarned?'<div class="ach-glow"></div>':'')+'</div>';
   });
-
-  const myPlayData = playData.find(p => p.id === myPlay);
-  const bestPlay = [...playData].sort((a, b) => b.winProb - a.winProb)[0];
-
-  // Populate results
-  document.getElementById('result-play').textContent = myPlayData.name;
-  document.getElementById('result-prob').textContent = myPlayData.winProb + '%';
-
-  // Verdict
-  const prob = parseFloat(myPlayData.winProb);
-  let verdict = '';
-  if (prob >= 60) verdict = '🔥 Exceptional odds! You are in a very strong position to win.';
-  else if (prob >= 40) verdict = '✅ Strong position. With great writing, this is very achievable.';
-  else if (prob >= 25) verdict = '🟡 Competitive odds. Writing quality will be the deciding factor.';
-  else if (prob >= 15) verdict = '⚠️ Tough competition. You need to write exceptionally well.';
-  else verdict = '🔴 Very crowded. Consider switching to a less competitive play.';
-  document.getElementById('result-verdict').textContent = verdict;
-
-  // Stats
-  document.getElementById('stat-total').textContent = total;
-  document.getElementById('stat-known').textContent = knownTotal;
-  document.getElementById('stat-unknown').textContent = unknown;
-  document.getElementById('stat-base').textContent = baseProb.toFixed(1) + '%';
-  document.getElementById('stat-rank').textContent = '#' + myRank;
-  const compLevel = prob >= 40 ? '🟢 Low' : prob >= 25 ? '🟡 Medium' : prob >= 15 ? '🟠 High' : '🔴 Very High';
-  document.getElementById('stat-competition').textContent = compLevel;
-
-  // Unknown note
-  document.getElementById('unknown-note').innerHTML = 
-    `📊 You have data on <strong style="color:var(--gold)">${knownTotal} out of ${total} students</strong> (${((knownTotal/total)*100).toFixed(0)}%). ` +
-    `The remaining <strong style="color:var(--gold)">${unknown} students</strong> are estimated using historical play popularity patterns. ` +
-    `Confidence improves as you gather more data!`;
-
-  // Play analysis rows
-  const sorted = [...playData].sort((a, b) => b.winProb - a.winProb);
-  document.getElementById('play-analysis').innerHTML = sorted.map(p => {
-    const isMyPlay = p.id === myPlay;
-    const isBest = p.id === bestPlay.id;
-    const crowdPct = Math.round((p.estimated / total) * 100);
-    const winPct = parseFloat(p.winProb);
-
-    return `
-      <div class="play-analysis-row ${isMyPlay ? 'my-play' : ''} ${isBest && !isMyPlay ? 'best' : ''}">
-        <div class="pa-header">
-          <div class="pa-name color-${p.color}">${p.name}</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${isMyPlay ? '<span class="pa-badge badge-you">Your Pick</span>' : ''}
-            ${isBest ? '<span class="pa-badge badge-best">Best Odds</span>' : ''}
-            ${crowdPct > 30 ? '<span class="pa-badge badge-risky">Crowded</span>' : ''}
-          </div>
-        </div>
-        <div class="pa-bar-container">
-          <div class="pa-bar-label">Win Chance</div>
-          <div class="pa-bar-track">
-            <div class="pa-bar-fill bar-${p.color}" style="width:${Math.min(winPct, 100)}%"></div>
-          </div>
-          <div class="pa-bar-val">${p.winProb}%</div>
-        </div>
-        <div class="pa-bar-container">
-          <div class="pa-bar-label">Est. Writers</div>
-          <div class="pa-bar-track">
-            <div class="pa-bar-fill bar-${p.color}" style="width:${crowdPct}%; opacity:0.5"></div>
-          </div>
-          <div class="pa-bar-val">~${p.estimated}</div>
-        </div>
-        <div class="pa-bar-container">
-          <div class="pa-bar-label">Content Depth</div>
-          <div class="pa-bar-track">
-            <div class="pa-bar-fill bar-${p.color}" style="width:${p.contentScore}%; opacity:0.7"></div>
-          </div>
-          <div class="pa-bar-val">${p.contentScore}%</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  // Insights
-  const insights = [];
-  if (myPlayData.estimated > total * 0.3) insights.push(`${myPlayData.name} is crowded (~${myPlayData.estimated} writers). Standing out requires a truly unique angle.`);
-  if (bestPlay.id !== myPlay) insights.push(`${bestPlay.name} has better statistical odds (${bestPlay.winProb}%) than your choice (${myPlayData.winProb}%).`);
-  if (unknown > total * 0.5) insights.push(`You only have data on ${((knownTotal/total)*100).toFixed(0)}% of students. Gather more data for better accuracy!`);
-  if (myRank <= total * 0.25) insights.push(`Being in the top ${myRank} writers gives you a ${((skillMultiplier-1)*100).toFixed(0)}% skill advantage over average writers.`);
-  insights.push(`With ${winners} winners from ${total} total, even the best play choice only gets you so far — execution is everything.`);
-  if (myPlayData.contentScore >= 90) insights.push(`${myPlayData.name} has excellent content depth — ideal for showcasing sophisticated writing skills.`);
-
-  document.getElementById('insights-list').innerHTML = insights.map(i => `<li>${i}</li>`).join('');
-
-  // Show results
-  document.getElementById('results').style.display = 'block';
-  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  el.innerHTML=html||'<div class="empty" style="width:100%">NONE IN THIS CATEGORY YET</div>';
+  var cnt=document.getElementById('ach-count'); if(cnt)cnt.innerHTML='<span>'+earned+'</span> / 100 Unlocked';
 }
 
-function reset() {
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('setup-section').scrollIntoView({ behavior: 'smooth' });
+// ════════════════════════════════════════════════════════
+// NOTES & CHECKLIST
+// ════════════════════════════════════════════════════════
+function saveNotes(){
+  var d=getData(); d.notes=document.getElementById('notes-text').value; save(d);
+  set('notes-saved','Saved ✓'); checkAchievements();
+}
+function clearNotes(){
+  if(!confirm('Clear all notes?'))return;
+  var d=getData(); d.notes=''; save(d);
+  document.getElementById('notes-text').value=''; set('notes-saved','Cleared');
+}
+function addCheckItem(){
+  var inp=document.getElementById('check-input'); var val=inp.value.trim(); if(!val)return;
+  var d=getData(); if(!d.checklist)d.checklist=[];
+  d.checklist.push({text:val,done:false,id:Date.now()}); save(d); inp.value='';
+  renderChecklist();
+}
+function toggleCheck(id){
+  var d=getData(); if(!d.checklist)return;
+  d.checklist.forEach(function(c){if(c.id===id){c.done=!c.done;if(c.done){d.checkDone=(d.checkDone||0)+1;}}});
+  save(d); renderChecklist(); checkAchievements();
+}
+function deleteCheck(id){
+  var d=getData(); if(!d.checklist)return;
+  d.checklist=d.checklist.filter(function(c){return c.id!==id;}); save(d); renderChecklist();
+}
+function renderChecklist(){
+  var d=getData(); var el=document.getElementById('checklist-items'); if(!el)return;
+  if(!d.checklist||!d.checklist.length){el.innerHTML='<div class="empty">NO ITEMS — ADD SOME BELOW</div>';return;}
+  var html='';
+  d.checklist.forEach(function(c){
+    html+='<div class="log-item" style="border-left-color:'+(c.done?'#39ff14':'#4a6080')+';">'
+      +'<div class="log-main" style="'+(c.done?'text-decoration:line-through;color:#4a6080;':'')+'">'+(c.done?'✅ ':'')+c.text+'</div>'
+      +'<button class="btn btn-green" style="font-size:0.5rem;padding:4px 8px;" onclick="toggleCheck('+c.id+')">'+(c.done?'UNDO':'DONE')+'</button>'
+      +'<button class="btn btn-danger" onclick="deleteCheck('+c.id+')">DEL</button></div>';
+  });
+  el.innerHTML=html;
 }
 
-buildUI();
+// ════════════════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════════════════
+function saveGoals(){
+  var d=getData();
+  d.goals={dishes:parseInt(document.getElementById('goal-dishes').value)||20,work:parseInt(document.getElementById('goal-work').value)||480,study:parseInt(document.getElementById('goal-study').value)||120};
+  save(d); notify('✅ Goals saved!'); updateProgress();
+}
+function saveName(){
+  var name=document.getElementById('user-name').value.trim();
+  if(!name)return; var d=getData(); d.name=name; save(d); updateXPBar(d); notify('✅ Name saved! Hello, '+name+'!');
+}
+function exportData(){
+  var d=getData(); var blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='senku-tracker-backup.json'; a.click();
+}
+function importData(input){
+  var file=input.files[0]; if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{var data=JSON.parse(e.target.result);localStorage.setItem(KEY,JSON.stringify(data));location.reload();}
+    catch(err){notify('⚠ Invalid file!');}
+  };
+  reader.readAsText(file);
+}
+function confirmReset(){
+  if(confirm('Reset ALL data? This cannot be undone!')){
+    if(confirm('Are you SURE? Type OK to confirm.')){
+      localStorage.removeItem(KEY); location.reload();
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+function init(){
+  var d=getData();
+  // Load settings
+  if(d.goals){
+    var gi=document.getElementById('goal-dishes'); if(gi)gi.value=d.goals.dishes||20;
+    var gw=document.getElementById('goal-work'); if(gw)gw.value=d.goals.work||480;
+    var gs=document.getElementById('goal-study'); if(gs)gs.value=d.goals.study||120;
+  }
+  if(d.name){var un=document.getElementById('user-name'); if(un)un.value=d.name;}
+  if(d.notes){var nt=document.getElementById('notes-text'); if(nt)nt.value=d.notes;}
+  if(d.pomoWorkLen){PO.workLen=d.pomoWorkLen; var pw=document.getElementById('pomo-work-len'); if(pw)pw.value=d.pomoWorkLen;}
+  if(d.pomoBreakLen){PO.breakLen=d.pomoBreakLen; var pb=document.getElementById('pomo-break-len'); if(pb)pb.value=d.pomoBreakLen;}
+
+  renderAllLogs();
+  refreshDashboard();
+  updateProgress();
+  updateAllStats();
+  updatePomoDisplay();
+  renderAchievements('all');
+  renderChecklist();
+  updateXPBar(d);
+  checkAchievements();
+}
+init();
 </script>
 
 </body>
